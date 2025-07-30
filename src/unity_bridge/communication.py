@@ -16,7 +16,7 @@ from concurrent.futures import ThreadPoolExecutor
 import logging
 
 logging.basicConfig(level=logging.INFO)
-logger = logging.getLogger(__name__)
+logger = logging.getLogger("agents.communication")
 
 
 class MessageType(Enum):
@@ -121,7 +121,7 @@ class MessageQueue:
     
     def get(self, timeout: Optional[float] = None) -> Optional[Message]:
         with self._lock:
-            end_time = time.time() + timeout if timeout else None
+            end_time = time.time() + timeout if timeout is not None else None
             
             while True:
                 self._clean_expired()
@@ -130,14 +130,19 @@ class MessageQueue:
                     _, _, message = heapq.heappop(self._queue)
                     return message
                 
-                if timeout is None:
+                if timeout == 0:
                     return None
                 
-                remaining = end_time - time.time() if end_time else None
-                if remaining is not None and remaining <= 0:
-                    return None
-                
-                self._not_empty.wait(remaining)
+                if end_time:
+                    remaining = end_time - time.time()
+                    if remaining <= 0:
+                        return None
+                    wait_result = self._not_empty.wait(remaining)
+                    if not wait_result:
+                        return None
+                else:
+                    # No timeout, wait indefinitely
+                    self._not_empty.wait()
     
     def _clean_expired(self):
         """Remove expired messages"""
@@ -271,13 +276,13 @@ class MessageRouter:
             if agent_id not in self._agent_queues:
                 return None
         
-        # Try direct queue first
-        message = self._agent_queues[agent_id].get(timeout=timeout)
-        if message:
-            return message
+        # Check direct queue first with immediate timeout
+        direct_msg = self._agent_queues[agent_id].get(timeout=0)
+        if direct_msg:
+            return direct_msg
         
-        # If no direct message, check broadcast queue
-        return self._broadcast_queue.get(timeout=0)
+        # Check broadcast queue with actual timeout
+        return self._broadcast_queue.get(timeout=timeout)
     
     def subscribe_event(self, event_type: str, agent_id: str, callback: Callable):
         self._event_subscriptions.subscribe(event_type, agent_id, callback)
@@ -285,10 +290,18 @@ class MessageRouter:
     
     def get_stats(self) -> Dict[str, Any]:
         with self._lock:
-            stats = dict(self._stats)
-            stats['agent_count'] = len(self._agent_queues)
-            stats['queue_stats'] = {}
+            # Ensure all keys exist
+            stats = {
+                'total_messages': self._stats.get('total_messages', 0),
+                'direct_messages': self._stats.get('direct_messages', 0),
+                'events': self._stats.get('events', 0),
+                'broadcasts': self._stats.get('broadcasts', 0),
+                'unroutable': self._stats.get('unroutable', 0),
+                'subscriptions': self._stats.get('subscriptions', 0),
+                'agent_count': len(self._agent_queues)
+            }
             
+            stats['queue_stats'] = {}
             for agent_id, queue in self._agent_queues.items():
                 stats['queue_stats'][agent_id] = queue.get_stats()
             
