@@ -184,6 +184,10 @@ class EnvironmentAgent(BaseAgent):
         priority = message.payload.get('priority', 2)
         if biome not in TILE_SETS:
             logger.warning(f"Rejected chunk {position}: biome {biome!r} has no tile rules")
+            # Every request gets exactly one answer, a rejection included
+            self.emit_event('chunk_failed', {'position': position,
+                                             'request_id': message.payload.get('request_id'),
+                                             'error': f"biome must be one of {list(TILE_SETS)}"})
             return
         
         # Create generation request

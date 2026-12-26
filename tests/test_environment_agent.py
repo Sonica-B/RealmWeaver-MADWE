@@ -63,6 +63,17 @@ def test_unknown_biome_is_rejected(router, env_agent):
     assert "chunk_1_1" not in env_agent.world_state
 
 
+def test_unknown_biome_is_answered_with_chunk_failed(router, env_agent):
+    # Before the fix, the request was dropped and its caller waited forever
+    failures = []
+    router.subscribe_event("chunk_failed", "test", failures.append)
+    message = command((1, 1), "dungeon")
+    message.payload["request_id"] = "r1"
+    router.route_message(message)
+    wait_until(lambda: failures)
+    assert failures[0].payload["event_data"]["request_id"] == "r1"
+
+
 def test_chunk_cache_is_capped(router, env_agent):
     for i in range(5):
         router.route_message(command((i, 0)))

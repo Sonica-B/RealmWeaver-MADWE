@@ -4,7 +4,7 @@
 - Strict structured output: the model must return JSON matching llm_json_schema().
 - The reply is parsed and validated with pydantic. On a validation error the model
   gets one repair round with the error text.
-- 429, 5xx and timeouts are retried with exponential backoff. max_tokens is capped,
+- 429, 5xx, timeouts and dropped connections are retried with exponential backoff. max_tokens is capped,
   and reasoning effort is set to low for models that reason.
 - Each plan records the model, latency, tokens and cost, so cost per request is known.
 
@@ -119,9 +119,9 @@ class Planner:
         for attempt in range(self.max_retries + 1):
             try:
                 response = self.client.post(OPENROUTER_URL, json=body, headers=headers)
-            except httpx.TimeoutException as e:
+            except httpx.TransportError as e:  # timeouts, refused or dropped connections
                 if attempt == self.max_retries:
-                    raise PlannerError(f"OpenRouter timed out {attempt + 1} times") from e
+                    raise PlannerError(f"OpenRouter unreachable after {attempt + 1} tries: {e!r}") from e
                 self._wait(attempt, None)
                 continue
             if response.status_code in RETRY_STATUS and attempt < self.max_retries:
@@ -129,11 +129,15 @@ class Planner:
                 continue
             if response.status_code != 200:
                 raise PlannerError(f"OpenRouter returned {response.status_code}: {response.text[:300]}")
-            data = response.json()
-            if "error" in data:
-                raise PlannerError(f"OpenRouter error: {str(data['error'])[:300]}")
-            choice = data["choices"][0]
-            message = choice["message"]
+            try:
+                data = response.json()
+                if "error" in data:
+                    raise PlannerError(f"OpenRouter error: {str(data['error'])[:300]}")
+                choice = data["choices"][0]
+                message = choice["message"]
+            except (ValueError, KeyError, IndexError, TypeError) as e:
+                # Not the user's fault, so never a ValueError, which the service reports as 422
+                raise PlannerError(f"malformed reply from OpenRouter: {response.text[:200]!r}") from e
             usage = data.get("usage") or {}
             reasoning = (usage.get("completion_tokens_details") or {}).get("reasoning_tokens") or 0
             plan.calls += 1

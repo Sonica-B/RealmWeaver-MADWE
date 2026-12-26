@@ -98,7 +98,10 @@ def planner_with(responses, **kwargs):
 
     def handler(request):
         sent.append(json.loads(request.content))
-        return responses.pop(0)
+        response = responses.pop(0)
+        if isinstance(response, Exception):
+            raise response
+        return response
 
     client = httpx.Client(transport=httpx.MockTransport(handler))
     return Planner(api_key="test-key", model="test/model", client=client, backoff_s=0, **kwargs), sent
@@ -140,6 +143,25 @@ def test_persistent_server_error_fails_after_retries():
     with pytest.raises(PlannerError):
         planner.plan("a forest")
     assert len(sent) == 4
+
+
+def test_dropped_connection_is_retried():
+    # Before the fix only timeouts were retried; a reset connection gave the caller a 500
+    planner, sent = planner_with([httpx.RemoteProtocolError("Server disconnected"), reply(json.dumps(GOOD))])
+    assert planner.plan("a forest").spec.biomes == GOOD["biomes"]
+    assert len(sent) == 2
+
+
+@pytest.mark.parametrize("bad", [
+    httpx.Response(200, text="<html>gateway error</html>"),
+    httpx.Response(200, json={"choices": []}),
+    httpx.Response(200, json=["not", "an", "object"]),
+])
+def test_malformed_reply_is_a_planner_error(bad):
+    # A JSONDecodeError is a ValueError, which the service reports as the user's 422
+    planner, _ = planner_with([bad])
+    with pytest.raises(PlannerError, match="malformed reply"):
+        planner.plan("a forest")
 
 
 def test_refusal_fails():
@@ -229,3 +251,16 @@ def test_api_errors():
     client = TestClient(create_app(planner))
     assert client.post("/levels", json={"prompt": ""}).status_code == 422
     assert client.post("/levels", json={"prompt": "a forest"}).status_code == 502
+    planner, _ = planner_with([httpx.Response(200, text="not json")])
+    assert TestClient(create_app(planner)).post("/levels", json={"prompt": "a forest"}).status_code == 502
+
+
+def test_same_seed_gives_the_same_level_under_concurrency():
+    # build() reseeds the global generators; without the lock, overlapping builds mixed them
+    from concurrent.futures import ThreadPoolExecutor
+    level_spec = spec(width_regions=1, height_regions=1)
+    expected = build(level_spec, seed=7)["grid"]
+    with ThreadPoolExecutor(max_workers=4) as pool:
+        grids = list(pool.map(lambda s: build(level_spec, seed=s)["grid"], [7, 8, 7, 9, 7, 10]))
+    for grid in grids[0::2]:
+        assert np.array_equal(grid, expected)

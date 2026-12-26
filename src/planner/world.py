@@ -7,6 +7,7 @@ generate_and_verify() retries with new seeds until the checker passes.
 import dataclasses
 import io
 import random
+import threading
 import time
 from typing import Any, Dict, List, Optional
 
@@ -29,6 +30,10 @@ CHUNK = 32
 LAKE_SCALE = {"few": 0.15, "many": 2.0}
 LAKE_BANDS = {"few": (0.0, 0.15), "many": (0.35, 1.0)}  # share of forest tiles that are lake
 DOMINANT_WEIGHT = 0.75  # region weight of the dominant biome; the rest share 0.25
+# The WFC solver draws from the global random generators. The service builds levels on
+# several threads, so a seed reproduces its level only if one build runs at a time.
+# ponytail: one build at a time per process; pass a random.Random down the solver to run builds in parallel
+_BUILD_LOCK = threading.Lock()
 
 
 def forest_tiles(spec: LevelSpec) -> List[Tile]:
@@ -60,10 +65,11 @@ def configure(spec: LevelSpec) -> HierarchicalWFC:
 
 
 def build(spec: LevelSpec, seed: int) -> Dict[str, Any]:
-    random.seed(seed)
-    np.random.seed(seed)
     size = (spec.width_regions * REGION_TILES, spec.height_regions * REGION_TILES)
-    world = configure(spec).generate_hierarchical_world(size)
+    with _BUILD_LOCK:
+        random.seed(seed)
+        np.random.seed(seed)
+        world = configure(spec).generate_hierarchical_world(size)
     grid = np.zeros((size[1], size[0]), dtype=np.int64)
     for (x, y), tiles in world["tile_maps"].items():
         grid[y:y + CHUNK, x:x + CHUNK] = tiles
