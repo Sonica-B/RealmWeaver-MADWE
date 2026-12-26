@@ -11,12 +11,12 @@ from dataclasses import dataclass, field
 from enum import Enum, auto
 from typing import Any, Callable, Dict, List, Optional, Set, Tuple
 import heapq
+import itertools
 import threading
 from concurrent.futures import ThreadPoolExecutor
 import logging
 
-logging.basicConfig(level=logging.INFO)
-logger = logging.getLogger(__name__)
+logger = logging.getLogger("agents.communication")  # entry points configure logging, not this library
 
 
 class MessageType(Enum):
@@ -79,12 +79,17 @@ class Message:
     @classmethod
     def from_json(cls, json_str: str) -> 'Message':
         data = json.loads(json_str)
+        try:
+            message_type = MessageType[data.get("message_type", "EVENT")]
+            priority = MessagePriority[data.get("priority", "NORMAL")]
+        except KeyError as e:
+            raise ValueError(f"unknown message type or priority: {e}") from e
         return cls(
-            message_id=data.get("message_id"),
+            message_id=data.get("message_id") or str(uuid.uuid4()),
             sender_id=data.get("sender_id", ""),
             recipient_id=data.get("recipient_id", ""),
-            message_type=MessageType[data.get("message_type", "EVENT")],
-            priority=MessagePriority[data.get("priority", "NORMAL")],
+            message_type=message_type,
+            priority=priority,
             payload=data.get("payload", {}),
             timestamp=data.get("timestamp", time.time()),
             ttl=data.get("ttl", 60.0),
@@ -98,59 +103,57 @@ class MessageQueue:
     
     def __init__(self, max_size: int = 10000):
         self.max_size = max_size
-        self._queue = []
+        self._queue: List[Tuple[int, int, Message]] = []  # (priority, sequence, message)
         self._lock = threading.Lock()
         self._not_empty = threading.Condition(self._lock)
         self._message_count = 0
         self._dropped_count = 0
+        # Tie-breaker for equal priority: a counter keeps first-in, first-out order.
+        # time.time() did not, because it ticks only every ~15 ms on Windows.
+        self._sequence = itertools.count()
         
     def put(self, message: Message) -> bool:
         with self._lock:
             if len(self._queue) >= self.max_size:
-                if self._queue and message.priority.value < self._queue[-1][0]:
-                    heapq.heappop(self._queue)
-                    self._dropped_count += 1
-                else:
-                    self._dropped_count += 1
+                # Full: evict the least urgent queued message (highest priority value,
+                # newest among equals), but only for a more urgent newcomer.
+                # ponytail: O(n) scan of the heap, keep a second max-heap if queues grow past ~10k
+                least_urgent = max(self._queue)
+                self._dropped_count += 1
+                if message.priority.value >= least_urgent[0]:
                     return False
+                self._queue.remove(least_urgent)
+                heapq.heapify(self._queue)
             
-            heapq.heappush(self._queue, (message.priority.value, time.time(), message))
+            heapq.heappush(self._queue, (message.priority.value, next(self._sequence), message))
             self._message_count += 1
             self._not_empty.notify()
             return True
     
     def get(self, timeout: Optional[float] = None) -> Optional[Message]:
         with self._lock:
-            end_time = time.time() + timeout if timeout else None
+            end_time = time.time() + timeout if timeout is not None else None
             
             while True:
-                self._clean_expired()
-                
-                if self._queue:
+                while self._queue:
                     _, _, message = heapq.heappop(self._queue)
-                    return message
+                    if not message.is_expired():
+                        return message
+                    self._dropped_count += 1  # expired while waiting
                 
-                if timeout is None:
+                if timeout == 0:
                     return None
                 
-                remaining = end_time - time.time() if end_time else None
-                if remaining is not None and remaining <= 0:
-                    return None
-                
-                self._not_empty.wait(remaining)
-    
-    def _clean_expired(self):
-        """Remove expired messages"""
-        current_time = time.time()
-        cleaned = []
-        
-        while self._queue:
-            priority, timestamp, message = heapq.heappop(self._queue)
-            if not message.is_expired():
-                cleaned.append((priority, timestamp, message))
-        
-        for item in cleaned:
-            heapq.heappush(self._queue, item)
+                if end_time:
+                    remaining = end_time - time.time()
+                    if remaining <= 0:
+                        return None
+                    wait_result = self._not_empty.wait(remaining)
+                    if not wait_result:
+                        return None
+                else:
+                    # No timeout, wait indefinitely
+                    self._not_empty.wait()
     
     def get_stats(self) -> Dict[str, int]:
         with self._lock:
@@ -208,12 +211,11 @@ class MessageRouter:
     
     def __init__(self, num_workers: int = 4):
         self._agent_queues: Dict[str, MessageQueue] = {}
-        self._broadcast_queue = MessageQueue(max_size=1000)
         self._event_subscriptions = EventSubscription()
         self._routing_table: Dict[str, str] = {}
         self._workers = ThreadPoolExecutor(max_workers=num_workers)
         self._running = False
-        self._stats = defaultdict(int)
+        self._stats: Dict[str, int] = defaultdict(int)
         self._lock = threading.RLock()
         
     def register_agent(self, agent_id: str, queue_size: int = 1000):
@@ -233,17 +235,19 @@ class MessageRouter:
         with self._lock:
             self._stats['total_messages'] += 1
             
-            # Handle broadcasts
-            if message.message_type == MessageType.BROADCAST or not message.recipient_id:
-                self._stats['broadcasts'] += 1
-                return self._broadcast_queue.put(message)
-            
-            # Handle events
+            # Handle events first: they carry no recipient_id
             if message.message_type == MessageType.EVENT:
                 self._stats['events'] += 1
                 self._handle_event(message)
                 return True
-            
+
+            # Handle broadcasts: one copy in every other agent's queue
+            if message.message_type == MessageType.BROADCAST or not message.recipient_id:
+                self._stats['broadcasts'] += 1
+                results = [queue.put(message) for agent_id, queue in self._agent_queues.items()
+                           if agent_id != message.sender_id]
+                return all(results)
+
             # Direct routing
             if message.recipient_id in self._agent_queues:
                 self._stats['direct_messages'] += 1
@@ -268,16 +272,13 @@ class MessageRouter:
     
     def get_message(self, agent_id: str, timeout: Optional[float] = None) -> Optional[Message]:
         with self._lock:
-            if agent_id not in self._agent_queues:
-                return None
-        
-        # Try direct queue first
-        message = self._agent_queues[agent_id].get(timeout=timeout)
-        if message:
-            return message
-        
-        # If no direct message, check broadcast queue
-        return self._broadcast_queue.get(timeout=0)
+            queue = self._agent_queues.get(agent_id)
+        if queue is None:
+            return None
+
+        # Direct messages and broadcast copies share the agent's own queue,
+        # so a new message wakes the agent at once
+        return queue.get(timeout=timeout)
     
     def subscribe_event(self, event_type: str, agent_id: str, callback: Callable):
         self._event_subscriptions.subscribe(event_type, agent_id, callback)
@@ -285,10 +286,18 @@ class MessageRouter:
     
     def get_stats(self) -> Dict[str, Any]:
         with self._lock:
-            stats = dict(self._stats)
-            stats['agent_count'] = len(self._agent_queues)
-            stats['queue_stats'] = {}
+            # Ensure all keys exist
+            stats: Dict[str, Any] = {
+                'total_messages': self._stats.get('total_messages', 0),
+                'direct_messages': self._stats.get('direct_messages', 0),
+                'events': self._stats.get('events', 0),
+                'broadcasts': self._stats.get('broadcasts', 0),
+                'unroutable': self._stats.get('unroutable', 0),
+                'subscriptions': self._stats.get('subscriptions', 0),
+                'agent_count': len(self._agent_queues)
+            }
             
+            stats['queue_stats'] = {}
             for agent_id, queue in self._agent_queues.items():
                 stats['queue_stats'][agent_id] = queue.get_stats()
             

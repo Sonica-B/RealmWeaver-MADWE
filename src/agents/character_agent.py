@@ -18,7 +18,7 @@ from langchain import LLMChain
 from langchain.agents import Tool, initialize_agent
 from langchain.llms import HuggingFacePipeline
 
-from src.agents.tools import save_memory, query_memory, reload_unity
+from agents.tools import save_memory, query_memory, reload_unity
 
 # ————————————————————————————————————————————————————————
 # 1) Reuse your core types & controllers from character_agent.py

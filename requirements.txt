@@ -1,55 +1,44 @@
-# Core ML - Python 3.13.5 requires PyTorch nightly
-# pip install --pre torch torchvision torchaudio 
+# Full ML stack: diffusion, LoRA training, LLM agents, data generation.
+# Versions are the ones installed in the tested venv on 2026-12-25 (Python 3.10.11).
+# The CPU core alone is in requirements-core.txt; GPU-only extras in requirements-gpu.txt.
+-r requirements-core.txt
 
-# Diffusion and AI
-diffusers
-transformers
-accelerate
-datasets
-peft
-tokenizers
+# Diffusion and training
+diffusers==0.34.0
+transformers==4.53.2
+accelerate==1.8.1
+datasets==4.0.0
+peft==0.16.0
+tokenizers==0.21.2
+safetensors==0.5.3
+huggingface-hub==0.33.4
+torchvision==0.20.1
+onnx==1.15.0
+onnxruntime==1.22.1
+lpips  # imported by the diffusion losses; not installed in the tested venv
 
-# Optimization
-onnx
-onnxruntime-gpu
-# Note: TensorRT requires manual installation for Windows
+# Data and evaluation
+scipy==1.15.3
+scikit-learn==1.7.1
+pandas==2.3.1
+matplotlib==3.10.3
+seaborn==0.13.2
+opencv-python==4.11.0.86
+networkx==3.4.2
+noise==1.2.2
 
-# Core Libraries
-numpy
-pandas
-matplotlib
-seaborn
-pillow
-opencv-python
-scipy
+# LLM agents and memory
+langchain==0.3.27
+chromadb==1.0.15
 
 # Utilities
-tqdm
-pyyaml
-wandb
-huggingface-hub
-safetensors
-filelock
-packaging
-regex
-requests
+tqdm==4.67.1
+PyYAML==6.0.2
+requests==2.32.4
+psutil==7.0.0
+GPUtil==1.4.0
+wandb==0.21.0
 
-# Testing
-pytest
-pytest-cov
-pytest-benchmark
-
-# Development
-black
-flake8
-mypy
-pre-commit
-
-# Windows specific
-pywin32
-colorama
-
-# Optional accelerations
-bitsandbytes
-
-# pip install torch-tensorrt --no-deps Install Torch-TensorRT separately 
+# Windows only
+pywin32==310; sys_platform == "win32"
+colorama==0.4.6

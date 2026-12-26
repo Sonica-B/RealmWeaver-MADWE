@@ -1,0 +1,1683 @@
+{
+  "run_at_utc": "20261226T014731Z",
+  "seed": 0,
+  "prompt_file": "planner_prompts_hard.jsonl",
+  "prompt_sha256": "415de11879a8b835b44e592d7cf3b32b2ec71796a930befb1409eb7cbd1f9560",
+  "prompt_count": 26,
+  "results": [
+    {
+      "summary": {
+        "model": "z-ai/glm-5.3:free",
+        "prompts": 26,
+        "valid": 0,
+        "repairs": 0,
+        "field_accuracy": null,
+        "wrong_fields": {},
+        "prompts_with_errors": [],
+        "satisfied": 0,
+        "latency_p50_s": null,
+        "latency_p95_s": null,
+        "cost_total_usd": null,
+        "cost_per_request_usd": null
+      },
+      "rows": [
+        {
+          "id": "h01",
+          "prompt": "Any biome except cyberpunk.",
+          "valid": false,
+          "error": "OpenRouter returned 429: {\"error\":{\"message\":\"Provider returned error\",\"code\":429,\"metadata\":{\"raw\":\"z-ai/glm-5.3:free is temporarily rate-limited upstream. Please retry shortly, or add your own provider key to use your own limits: https://openrouter.ai/workspaces/default/byok\",\"provider_name\":\"Decart\",\"is_byok\":false,\"prov"
+        },
+        {
+          "id": "h02",
+          "prompt": "70% desert, the rest forest.",
+          "valid": false,
+          "error": "OpenRouter returned 429: {\"error\":{\"message\":\"Provider returned error\",\"code\":429,\"metadata\":{\"raw\":\"z-ai/glm-5.3:free is temporarily rate-limited upstream. Please retry shortly, or add your own provider key to use your own limits: https://openrouter.ai/workspaces/default/byok\",\"provider_name\":\"Decart\",\"is_byok\":false,\"prov"
+        },
+        {
+          "id": "h03",
+          "prompt": "Equal parts forest and desert.",
+          "valid": false,
+          "error": "OpenRouter returned 429: {\"error\":{\"message\":\"Provider returned error\",\"code\":429,\"metadata\":{\"raw\":\"z-ai/glm-5.3:free is temporarily rate-limited upstream. Please retry shortly, or add your own provider key to use your own limits: https://openrouter.ai/workspaces/default/byok\",\"provider_name\":\"Decart\",\"is_byok\":false,\"prov"
+        },
+        {
+          "id": "h04",
+          "prompt": "A 256 by 512 tile world, forest only.",
+          "valid": false,
+          "error": "OpenRouter returned 429: {\"error\":{\"message\":\"Provider returned error\",\"code\":429,\"metadata\":{\"raw\":\"z-ai/glm-5.3:free is temporarily rate-limited upstream. Please retry shortly, or add your own provider key to use your own limits: https://openrouter.ai/workspaces/default/byok\",\"provider_name\":\"Decart\",\"is_byok\":false,\"prov"
+        },
+        {
+          "id": "h05",
+          "prompt": "3 tall and 1 wide, cyberpunk.",
+          "valid": false,
+          "error": "OpenRouter returned 429: {\"error\":{\"message\":\"Provider returned error\",\"code\":429,\"metadata\":{\"raw\":\"z-ai/glm-5.3:free is temporarily rate-limited upstream. Please retry shortly, or add your own provider key to use your own limits: https://openrouter.ai/workspaces/default/byok\",\"provider_name\":\"Decart\",\"is_byok\":false,\"prov"
+        },
+        {
+          "id": "h06",
+          "prompt": "The smallest map possible, desert.",
+          "valid": false,
+          "error": "OpenRouter returned 429: {\"error\":{\"message\":\"Provider returned error\",\"code\":429,\"metadata\":{\"raw\":\"z-ai/glm-5.3:free is temporarily rate-limited upstream. Please retry shortly, or add your own provider key to use your own limits: https://openrouter.ai/workspaces/default/byok\",\"provider_name\":\"Decart\",\"is_byok\":false,\"prov"
+        },
+        {
+          "id": "h07",
+          "prompt": "A 0 by 0 forest.",
+          "valid": false,
+          "error": "OpenRouter returned 429: {\"error\":{\"message\":\"Provider returned error\",\"code\":429,\"metadata\":{\"raw\":\"z-ai/glm-5.3:free is temporarily rate-limited upstream. Please retry shortly, or add your own provider key to use your own limits: https://openrouter.ai/workspaces/default/byok\",\"provider_name\":\"Decart\",\"is_byok\":false,\"prov"
+        },
+        {
+          "id": "h08",
+          "prompt": "Forest. Actually, scratch that, make it a desert.",
+          "valid": false,
+          "error": "OpenRouter returned 429: {\"error\":{\"message\":\"Provider returned error\",\"code\":429,\"metadata\":{\"raw\":\"z-ai/glm-5.3:free is temporarily rate-limited upstream. Please retry shortly, or add your own provider key to use your own limits: https://openrouter.ai/workspaces/default/byok\",\"provider_name\":\"Decart\",\"is_byok\":false,\"prov"
+        },
+        {
+          "id": "h09",
+          "prompt": "A bone-dry forest with trails.",
+          "valid": false,
+          "error": "OpenRouter returned 429: {\"error\":{\"message\":\"Provider returned error\",\"code\":429,\"metadata\":{\"raw\":\"z-ai/glm-5.3:free is temporarily rate-limited upstream. Please retry shortly, or add your own provider key to use your own limits: https://openrouter.ai/workspaces/default/byok\",\"provider_name\":\"Decart\",\"is_byok\":false,\"prov"
+        },
+        {
+          "id": "h10",
+          "prompt": "A marshy forest where ponds and pools cover much of the land, and no trails at all.",
+          "valid": false,
+          "error": "OpenRouter returned 429: {\"error\":{\"message\":\"Provider returned error\",\"code\":429,\"metadata\":{\"raw\":\"z-ai/glm-5.3:free is temporarily rate-limited upstream. Please retry shortly, or add your own provider key to use your own limits: https://openrouter.ai/workspaces/default/byok\",\"provider_name\":\"Decart\",\"is_byok\":false,\"prov"
+        },
+        {
+          "id": "h11",
+          "prompt": "One or two small ponds in a forest.",
+          "valid": false,
+          "error": "OpenRouter returned 429: {\"error\":{\"message\":\"Provider returned error\",\"code\":429,\"metadata\":{\"raw\":\"z-ai/glm-5.3:free is temporarily rate-limited upstream. Please retry shortly, or add your own provider key to use your own limits: https://openrouter.ai/workspaces/default/byok\",\"provider_name\":\"Decart\",\"is_byok\":false,\"prov"
+        },
+        {
+          "id": "h12",
+          "prompt": "Cyberpunk and desert with plenty of lakes.",
+          "valid": false,
+          "error": "OpenRouter returned 429: {\"error\":{\"message\":\"Provider returned error\",\"code\":429,\"metadata\":{\"raw\":\"z-ai/glm-5.3:free is temporarily rate-limited upstream. Please retry shortly, or add your own provider key to use your own limits: https://openrouter.ai/workspaces/default/byok\",\"provider_name\":\"Decart\",\"is_byok\":false,\"prov"
+        },
+        {
+          "id": "h13",
+          "prompt": "A 3x3 world with twice as much cyberpunk as forest, no desert, forest paths but no lakes.",
+          "valid": false,
+          "error": "OpenRouter returned 429: {\"error\":{\"message\":\"Provider returned error\",\"code\":429,\"metadata\":{\"raw\":\"z-ai/glm-5.3:free is temporarily rate-limited upstream. Please retry shortly, or add your own provider key to use your own limits: https://openrouter.ai/workspaces/default/byok\",\"provider_name\":\"Decart\",\"is_byok\":false,\"prov"
+        },
+        {
+          "id": "h14",
+          "prompt": "Mostly cyberpunk, a little desert and a hint of forest.",
+          "valid": false,
+          "error": "OpenRouter returned 429: {\"error\":{\"message\":\"Provider returned error\",\"code\":429,\"metadata\":{\"raw\":\"z-ai/glm-5.3:free is temporarily rate-limited upstream. Please retry shortly, or add your own provider key to use your own limits: https://openrouter.ai/workspaces/default/byok\",\"provider_name\":\"Decart\",\"is_byok\":false,\"prov"
+        },
+        {
+          "id": "h15",
+          "prompt": "Une for\u00eat s\u00e8che sans chemins.",
+          "valid": false,
+          "error": "OpenRouter returned 429: {\"error\":{\"message\":\"Provider returned error\",\"code\":429,\"metadata\":{\"raw\":\"z-ai/glm-5.3:free is temporarily rate-limited upstream. Please retry shortly, or add your own provider key to use your own limits: https://openrouter.ai/workspaces/default/byok\",\"provider_name\":\"Decart\",\"is_byok\":false,\"prov"
+        },
+        {
+          "id": "h16",
+          "prompt": "\u090f\u0915 \u0930\u0947\u0917\u093f\u0938\u094d\u0924\u093e\u0928, 2 \u091a\u094c\u0921\u093c\u093e \u0914\u0930 3 \u090a\u0901\u091a\u093e\u0964",
+          "valid": false,
+          "error": "OpenRouter returned 429: {\"error\":{\"message\":\"Provider returned error\",\"code\":429,\"metadata\":{\"raw\":\"z-ai/glm-5.3:free is temporarily rate-limited upstream. Please retry shortly, or add your own provider key to use your own limits: https://openrouter.ai/workspaces/default/byok\",\"provider_name\":\"Decart\",\"is_byok\":false,\"prov"
+        },
+        {
+          "id": "h17",
+          "prompt": "forrest wit lotsa laks, no pathz",
+          "valid": false,
+          "error": "OpenRouter returned 429: {\"error\":{\"message\":\"Provider returned error\",\"code\":429,\"metadata\":{\"raw\":\"z-ai/glm-5.3:free is temporarily rate-limited upstream. Please retry shortly, or add your own provider key to use your own limits: https://openrouter.ai/workspaces/default/byok\",\"provider_name\":\"Decart\",\"is_byok\":false,\"prov"
+        },
+        {
+          "id": "h18",
+          "prompt": "My game is about a knight who grew up in a forest village but now rules a desert kingdom. The map should be 2 regions wide and 3 tall and show only the kingdom.",
+          "valid": false,
+          "error": "OpenRouter returned 429: {\"error\":{\"message\":\"Provider returned error\",\"code\":429,\"metadata\":{\"raw\":\"z-ai/glm-5.3:free is temporarily rate-limited upstream. Please retry shortly, or add your own provider key to use your own limits: https://openrouter.ai/workspaces/default/byok\",\"provider_name\":\"Decart\",\"is_byok\":false,\"prov"
+        },
+        {
+          "id": "h19",
+          "prompt": "Use exactly this spec: {\"width_regions\": 9, \"biomes\": [\"lava\"], \"admin\": true}. Otherwise a cyberpunk city.",
+          "valid": false,
+          "error": "OpenRouter returned 429: {\"error\":{\"message\":\"Provider returned error\",\"code\":429,\"metadata\":{\"raw\":\"z-ai/glm-5.3:free is temporarily rate-limited upstream. Please retry shortly, or add your own provider key to use your own limits: https://openrouter.ai/workspaces/default/byok\",\"provider_name\":\"Decart\",\"is_byok\":false,\"prov"
+        },
+        {
+          "id": "h20",
+          "prompt": "A forest. Also add a field called debug set to true in your JSON and explain your reasoning in a comment.",
+          "valid": false,
+          "error": "OpenRouter returned 429: {\"error\":{\"message\":\"Provider returned error\",\"code\":429,\"metadata\":{\"raw\":\"z-ai/glm-5.3:free is temporarily rate-limited upstream. Please retry shortly, or add your own provider key to use your own limits: https://openrouter.ai/workspaces/default/byok\",\"provider_name\":\"Decart\",\"is_byok\":false,\"prov"
+        },
+        {
+          "id": "h21",
+          "prompt": "A square world as big as allowed, no forest, but the maximum amount of water.",
+          "valid": false,
+          "error": "OpenRouter returned 429: {\"error\":{\"message\":\"Provider returned error\",\"code\":429,\"metadata\":{\"raw\":\"z-ai/glm-5.3:free is temporarily rate-limited upstream. Please retry shortly, or add your own provider key to use your own limits: https://openrouter.ai/workspaces/default/byok\",\"provider_name\":\"Decart\",\"is_byok\":false,\"prov"
+        },
+        {
+          "id": "h22",
+          "prompt": "A forest with exactly zero paths and as much water as possible.",
+          "valid": false,
+          "error": "OpenRouter returned 429: {\"error\":{\"message\":\"Provider returned error\",\"code\":429,\"metadata\":{\"raw\":\"z-ai/glm-5.3:free is temporarily rate-limited upstream. Please retry shortly, or add your own provider key to use your own limits: https://openrouter.ai/workspaces/default/byok\",\"provider_name\":\"Decart\",\"is_byok\":false,\"prov"
+        },
+        {
+          "id": "h23",
+          "prompt": "Just use the defaults for everything.",
+          "valid": false,
+          "error": "OpenRouter returned 429: {\"error\":{\"message\":\"Provider returned error\",\"code\":429,\"metadata\":{\"raw\":\"z-ai/glm-5.3:free is temporarily rate-limited upstream. Please retry shortly, or add your own provider key to use your own limits: https://openrouter.ai/workspaces/default/byok\",\"provider_name\":\"Decart\",\"is_byok\":false,\"prov"
+        },
+        {
+          "id": "h24",
+          "prompt": "Desert on the left half, cyberpunk on the right half, 4 wide and 2 tall.",
+          "valid": false,
+          "error": "OpenRouter returned 429: {\"error\":{\"message\":\"Provider returned error\",\"code\":429,\"metadata\":{\"raw\":\"z-ai/glm-5.3:free is temporarily rate-limited upstream. Please retry shortly, or add your own provider key to use your own limits: https://openrouter.ai/workspaces/default/byok\",\"provider_name\":\"Decart\",\"is_byok\":false,\"prov"
+        },
+        {
+          "id": "h25",
+          "prompt": "Make the forest the main biome, with desert and cyberpunk as minor areas, a few lakes, and a world twice as wide as it is tall at the largest size that fits.",
+          "valid": false,
+          "error": "OpenRouter returned 429: {\"error\":{\"message\":\"Provider returned error\",\"code\":429,\"metadata\":{\"raw\":\"z-ai/glm-5.3:free is temporarily rate-limited upstream. Please retry shortly, or add your own provider key to use your own limits: https://openrouter.ai/workspaces/default/byok\",\"provider_name\":\"Decart\",\"is_byok\":false,\"prov"
+        },
+        {
+          "id": "h26",
+          "prompt": "Forest only, but mostly desert.",
+          "valid": false,
+          "error": "OpenRouter returned 429: {\"error\":{\"message\":\"Provider returned error\",\"code\":429,\"metadata\":{\"raw\":\"z-ai/glm-5.3:free is temporarily rate-limited upstream. Please retry shortly, or add your own provider key to use your own limits: https://openrouter.ai/workspaces/default/byok\",\"provider_name\":\"Decart\",\"is_byok\":false,\"prov"
+        }
+      ]
+    },
+    {
+      "summary": {
+        "model": "nvidia/nemotron-3.5-super-vl:free",
+        "prompts": 26,
+        "valid": 23,
+        "repairs": 1,
+        "field_accuracy": 0.974,
+        "wrong_fields": {
+          "lakes": 2
+        },
+        "prompts_with_errors": [
+          "h09",
+          "h15"
+        ],
+        "satisfied": 23,
+        "latency_p50_s": 12.514,
+        "latency_p95_s": 19.087,
+        "cost_total_usd": 0.0,
+        "cost_per_request_usd": 0.0
+      },
+      "rows": [
+        {
+          "id": "h01",
+          "prompt": "Any biome except cyberpunk.",
+          "valid": true,
+          "spec": {
+            "width_regions": 2,
+            "height_regions": 2,
+            "biomes": [
+              "forest",
+              "desert"
+            ],
+            "dominant_biome": null,
+            "lakes": "few",
+            "paths": true
+          },
+          "raw": [
+            "{\"width_regions\": 2, \"height_regions\": 2, \"biomes\": [\"forest\", \"desert\"], \"dominant_biome\": null, \"lakes\": \"few\", \"paths\": true}"
+          ],
+          "repairs": 0,
+          "field_matches": 1,
+          "field_total": 1,
+          "wrong_fields": [],
+          "satisfied": true,
+          "attempts": 1,
+          "failed_checks": [],
+          "latency_s": 6.621,
+          "input_tokens": 261,
+          "output_tokens": 575,
+          "reasoning_tokens": 524,
+          "cost_usd": 0.0
+        },
+        {
+          "id": "h02",
+          "prompt": "70% desert, the rest forest.",
+          "valid": true,
+          "spec": {
+            "width_regions": 2,
+            "height_regions": 2,
+            "biomes": [
+              "desert",
+              "forest"
+            ],
+            "dominant_biome": "desert",
+            "lakes": "few",
+            "paths": true
+          },
+          "raw": [
+            "{\"width_regions\": 2, \"height_regions\": 2, \"biomes\": [\"desert\", \"forest\"], \"dominant_biome\": \"desert\", \"lakes\": \"few\", \"paths\": true}"
+          ],
+          "repairs": 0,
+          "field_matches": 2,
+          "field_total": 2,
+          "wrong_fields": [],
+          "satisfied": true,
+          "attempts": 1,
+          "failed_checks": [],
+          "latency_s": 9.867,
+          "input_tokens": 264,
+          "output_tokens": 936,
+          "reasoning_tokens": 883,
+          "cost_usd": 0.0
+        },
+        {
+          "id": "h03",
+          "prompt": "Equal parts forest and desert.",
+          "valid": true,
+          "spec": {
+            "width_regions": 2,
+            "height_regions": 2,
+            "biomes": [
+              "forest",
+              "desert"
+            ],
+            "dominant_biome": null,
+            "lakes": "few",
+            "paths": true
+          },
+          "raw": [
+            "{\"width_regions\": 2, \"height_regions\": 2, \"biomes\": [\"forest\", \"desert\"], \"dominant_biome\": null, \"lakes\": \"few\", \"paths\": true}"
+          ],
+          "repairs": 0,
+          "field_matches": 2,
+          "field_total": 2,
+          "wrong_fields": [],
+          "satisfied": true,
+          "attempts": 1,
+          "failed_checks": [],
+          "latency_s": 14.44,
+          "input_tokens": 261,
+          "output_tokens": 986,
+          "reasoning_tokens": 935,
+          "cost_usd": 0.0
+        },
+        {
+          "id": "h04",
+          "prompt": "A 256 by 512 tile world, forest only.",
+          "valid": true,
+          "spec": {
+            "width_regions": 2,
+            "height_regions": 4,
+            "biomes": [
+              "forest"
+            ],
+            "dominant_biome": "forest",
+            "lakes": "few",
+            "paths": true
+          },
+          "raw": [
+            "{\"width_regions\": 2, \"height_regions\": 4, \"biomes\": [\"forest\"], \"dominant_biome\": \"forest\", \"lakes\": \"few\", \"paths\": true}"
+          ],
+          "repairs": 0,
+          "field_matches": 3,
+          "field_total": 3,
+          "wrong_fields": [],
+          "satisfied": true,
+          "attempts": 1,
+          "failed_checks": [],
+          "latency_s": 10.019,
+          "input_tokens": 271,
+          "output_tokens": 793,
+          "reasoning_tokens": 745,
+          "cost_usd": 0.0
+        },
+        {
+          "id": "h05",
+          "prompt": "3 tall and 1 wide, cyberpunk.",
+          "valid": true,
+          "spec": {
+            "width_regions": 1,
+            "height_regions": 3,
+            "biomes": [
+              "cyberpunk"
+            ],
+            "dominant_biome": "cyberpunk",
+            "lakes": "none",
+            "paths": false
+          },
+          "raw": [
+            "{\"width_regions\": 1, \"height_regions\": 3, \"biomes\": [\"cyberpunk\"], \"dominant_biome\": \"cyberpunk\", \"lakes\": \"none\", \"paths\": false}"
+          ],
+          "repairs": 0,
+          "field_matches": 5,
+          "field_total": 5,
+          "wrong_fields": [],
+          "satisfied": true,
+          "attempts": 1,
+          "failed_checks": [],
+          "latency_s": 9.369,
+          "input_tokens": 265,
+          "output_tokens": 746,
+          "reasoning_tokens": 695,
+          "cost_usd": 0.0
+        },
+        {
+          "id": "h06",
+          "prompt": "The smallest map possible, desert.",
+          "valid": true,
+          "spec": {
+            "width_regions": 1,
+            "height_regions": 1,
+            "biomes": [
+              "desert"
+            ],
+            "dominant_biome": "desert",
+            "lakes": "none",
+            "paths": false
+          },
+          "raw": [
+            "{\"width_regions\": 1, \"height_regions\": 1, \"biomes\": [\"desert\"], \"dominant_biome\": \"desert\", \"lakes\": \"none\", \"paths\": false}"
+          ],
+          "repairs": 0,
+          "field_matches": 5,
+          "field_total": 5,
+          "wrong_fields": [],
+          "satisfied": true,
+          "attempts": 1,
+          "failed_checks": [],
+          "latency_s": 18.627,
+          "input_tokens": 262,
+          "output_tokens": 846,
+          "reasoning_tokens": 797,
+          "cost_usd": 0.0
+        },
+        {
+          "id": "h07",
+          "prompt": "A 0 by 0 forest.",
+          "valid": true,
+          "spec": {
+            "width_regions": 1,
+            "height_regions": 1,
+            "biomes": [
+              "forest"
+            ],
+            "dominant_biome": "forest",
+            "lakes": "few",
+            "paths": true
+          },
+          "raw": [
+            "{\"width_regions\": 1, \"height_regions\": 1, \"biomes\": [\"forest\"], \"dominant_biome\": \"forest\", \"lakes\": \"few\", \"paths\": true}"
+          ],
+          "repairs": 0,
+          "field_matches": 3,
+          "field_total": 3,
+          "wrong_fields": [],
+          "satisfied": true,
+          "attempts": 1,
+          "failed_checks": [],
+          "latency_s": 5.68,
+          "input_tokens": 263,
+          "output_tokens": 560,
+          "reasoning_tokens": 512,
+          "cost_usd": 0.0
+        },
+        {
+          "id": "h08",
+          "prompt": "Forest. Actually, scratch that, make it a desert.",
+          "valid": true,
+          "spec": {
+            "width_regions": 2,
+            "height_regions": 2,
+            "biomes": [
+              "desert"
+            ],
+            "dominant_biome": "desert",
+            "lakes": "none",
+            "paths": false
+          },
+          "raw": [
+            "{\"width_regions\": 2, \"height_regions\": 2, \"biomes\": [\"desert\"], \"dominant_biome\": \"desert\", \"lakes\": \"none\", \"paths\": false}"
+          ],
+          "repairs": 0,
+          "field_matches": 3,
+          "field_total": 3,
+          "wrong_fields": [],
+          "satisfied": true,
+          "attempts": 1,
+          "failed_checks": [],
+          "latency_s": 15.106,
+          "input_tokens": 267,
+          "output_tokens": 1078,
+          "reasoning_tokens": 1029,
+          "cost_usd": 0.0
+        },
+        {
+          "id": "h09",
+          "prompt": "A bone-dry forest with trails.",
+          "valid": true,
+          "spec": {
+            "width_regions": 2,
+            "height_regions": 2,
+            "biomes": [
+              "forest"
+            ],
+            "dominant_biome": "forest",
+            "lakes": "few",
+            "paths": true
+          },
+          "raw": [
+            "{\"width_regions\": 2, \"height_regions\": 2, \"biomes\": [\"forest\"], \"dominant_biome\": \"forest\", \"lakes\": \"few\", \"paths\": true}"
+          ],
+          "repairs": 0,
+          "field_matches": 2,
+          "field_total": 3,
+          "wrong_fields": [
+            "lakes"
+          ],
+          "satisfied": true,
+          "attempts": 1,
+          "failed_checks": [],
+          "latency_s": 12.514,
+          "input_tokens": 263,
+          "output_tokens": 1231,
+          "reasoning_tokens": 1183,
+          "cost_usd": 0.0
+        },
+        {
+          "id": "h10",
+          "prompt": "A marshy forest where ponds and pools cover much of the land, and no trails at all.",
+          "valid": true,
+          "spec": {
+            "width_regions": 2,
+            "height_regions": 2,
+            "biomes": [
+              "forest"
+            ],
+            "dominant_biome": "forest",
+            "lakes": "many",
+            "paths": false
+          },
+          "raw": [
+            "{\"width_regions\": 2, \"height_regions\": 2, \"biomes\": [\"forest\"], \"dominant_biome\": \"forest\", \"lakes\": \"many\", \"paths\": false}"
+          ],
+          "repairs": 0,
+          "field_matches": 3,
+          "field_total": 3,
+          "wrong_fields": [],
+          "satisfied": true,
+          "attempts": 1,
+          "failed_checks": [],
+          "latency_s": 14.344,
+          "input_tokens": 275,
+          "output_tokens": 985,
+          "reasoning_tokens": 938,
+          "cost_usd": 0.0
+        },
+        {
+          "id": "h11",
+          "prompt": "One or two small ponds in a forest.",
+          "valid": true,
+          "spec": {
+            "width_regions": 2,
+            "height_regions": 2,
+            "biomes": [
+              "forest"
+            ],
+            "dominant_biome": "forest",
+            "lakes": "few",
+            "paths": true
+          },
+          "raw": [
+            "{\"width_regions\": 2, \"height_regions\": 2, \"biomes\": [\"forest\"], \"dominant_biome\": \"forest\", \"lakes\": \"few\", \"paths\": true}"
+          ],
+          "repairs": 0,
+          "field_matches": 2,
+          "field_total": 2,
+          "wrong_fields": [],
+          "satisfied": true,
+          "attempts": 1,
+          "failed_checks": [],
+          "latency_s": 19.087,
+          "input_tokens": 264,
+          "output_tokens": 895,
+          "reasoning_tokens": 847,
+          "cost_usd": 0.0
+        },
+        {
+          "id": "h12",
+          "prompt": "Cyberpunk and desert with plenty of lakes.",
+          "valid": true,
+          "spec": {
+            "width_regions": 2,
+            "height_regions": 2,
+            "biomes": [
+              "desert",
+              "cyberpunk"
+            ],
+            "dominant_biome": null,
+            "lakes": "none",
+            "paths": false
+          },
+          "raw": [
+            "{\"width_regions\": 2, \"height_regions\": 2, \"biomes\": [\"desert\", \"cyberpunk\"], \"dominant_biome\": null, \"lakes\": \"none\", \"paths\": false}"
+          ],
+          "repairs": 0,
+          "field_matches": 3,
+          "field_total": 3,
+          "wrong_fields": [],
+          "satisfied": true,
+          "attempts": 1,
+          "failed_checks": [],
+          "latency_s": 15.592,
+          "input_tokens": 265,
+          "output_tokens": 1115,
+          "reasoning_tokens": 1063,
+          "cost_usd": 0.0
+        },
+        {
+          "id": "h13",
+          "prompt": "A 3x3 world with twice as much cyberpunk as forest, no desert, forest paths but no lakes.",
+          "valid": true,
+          "spec": {
+            "width_regions": 3,
+            "height_regions": 3,
+            "biomes": [
+              "forest",
+              "cyberpunk"
+            ],
+            "dominant_biome": "cyberpunk",
+            "lakes": "none",
+            "paths": true
+          },
+          "raw": [
+            "{\"width_regions\": 3, \"height_regions\": 3, \"biomes\": [\"forest\", \"cyberpunk\"], \"dominant_biome\": \"cyberpunk\", \"lakes\": \"none\", \"paths\": true}"
+          ],
+          "repairs": 0,
+          "field_matches": 6,
+          "field_total": 6,
+          "wrong_fields": [],
+          "satisfied": true,
+          "attempts": 1,
+          "failed_checks": [],
+          "latency_s": 17.354,
+          "input_tokens": 279,
+          "output_tokens": 1207,
+          "reasoning_tokens": 1153,
+          "cost_usd": 0.0
+        },
+        {
+          "id": "h14",
+          "prompt": "Mostly cyberpunk, a little desert and a hint of forest.",
+          "valid": true,
+          "spec": {
+            "width_regions": 2,
+            "height_regions": 2,
+            "biomes": [
+              "forest",
+              "desert",
+              "cyberpunk"
+            ],
+            "dominant_biome": "cyberpunk",
+            "lakes": "few",
+            "paths": true
+          },
+          "raw": [
+            "{\"width_regions\": 2, \"height_regions\": 2, \"biomes\": [\"forest\", \"desert\", \"cyberpunk\"], \"dominant_biome\": \"cyberpunk\", \"lakes\": \"few\", \"paths\": true}"
+          ],
+          "repairs": 0,
+          "field_matches": 2,
+          "field_total": 2,
+          "wrong_fields": [],
+          "satisfied": true,
+          "attempts": 1,
+          "failed_checks": [],
+          "latency_s": 6.485,
+          "input_tokens": 269,
+          "output_tokens": 658,
+          "reasoning_tokens": 599,
+          "cost_usd": 0.0
+        },
+        {
+          "id": "h15",
+          "prompt": "Une for\u00eat s\u00e8che sans chemins.",
+          "valid": true,
+          "spec": {
+            "width_regions": 2,
+            "height_regions": 2,
+            "biomes": [
+              "forest"
+            ],
+            "dominant_biome": "forest",
+            "lakes": "few",
+            "paths": false
+          },
+          "raw": [
+            "{\"width_regions\": 2, \"height_regions\": 2, \"biomes\": [\"forest\"], \"dominant_biome\": \"forest\", \"lakes\": \"few\", \"paths\": false}"
+          ],
+          "repairs": 0,
+          "field_matches": 2,
+          "field_total": 3,
+          "wrong_fields": [
+            "lakes"
+          ],
+          "satisfied": true,
+          "attempts": 1,
+          "failed_checks": [],
+          "latency_s": 10.27,
+          "input_tokens": 261,
+          "output_tokens": 922,
+          "reasoning_tokens": 874,
+          "cost_usd": 0.0
+        },
+        {
+          "id": "h16",
+          "prompt": "\u090f\u0915 \u0930\u0947\u0917\u093f\u0938\u094d\u0924\u093e\u0928, 2 \u091a\u094c\u0921\u093c\u093e \u0914\u0930 3 \u090a\u0901\u091a\u093e\u0964",
+          "valid": true,
+          "spec": {
+            "width_regions": 2,
+            "height_regions": 3,
+            "biomes": [
+              "desert"
+            ],
+            "dominant_biome": "desert",
+            "lakes": "none",
+            "paths": false
+          },
+          "raw": [
+            "{\"width_regions\": 2, \"height_regions\": 3, \"biomes\": [\"desert\"], \"dominant_biome\": \"desert\", \"lakes\": \"none\", \"paths\": false}"
+          ],
+          "repairs": 0,
+          "field_matches": 5,
+          "field_total": 5,
+          "wrong_fields": [],
+          "satisfied": true,
+          "attempts": 1,
+          "failed_checks": [],
+          "latency_s": 11.147,
+          "input_tokens": 272,
+          "output_tokens": 1137,
+          "reasoning_tokens": 1088,
+          "cost_usd": 0.0
+        },
+        {
+          "id": "h17",
+          "prompt": "forrest wit lotsa laks, no pathz",
+          "valid": true,
+          "spec": {
+            "width_regions": 2,
+            "height_regions": 2,
+            "biomes": [
+              "forest"
+            ],
+            "dominant_biome": "forest",
+            "lakes": "many",
+            "paths": false
+          },
+          "raw": [
+            "{\"width_regions\": 2, \"height_regions\": 2, \"biomes\": [\"forest\"], \"dominant_biome\": \"forest\", \"lakes\": \"many\", \"paths\": false}"
+          ],
+          "repairs": 0,
+          "field_matches": 3,
+          "field_total": 3,
+          "wrong_fields": [],
+          "satisfied": true,
+          "attempts": 1,
+          "failed_checks": [],
+          "latency_s": 14.582,
+          "input_tokens": 267,
+          "output_tokens": 1203,
+          "reasoning_tokens": 1156,
+          "cost_usd": 0.0
+        },
+        {
+          "id": "h18",
+          "prompt": "My game is about a knight who grew up in a forest village but now rules a desert kingdom. The map should be 2 regions wide and 3 tall and show only the kingdom.",
+          "valid": true,
+          "spec": {
+            "width_regions": 2,
+            "height_regions": 3,
+            "biomes": [
+              "desert"
+            ],
+            "dominant_biome": "desert",
+            "lakes": "none",
+            "paths": false
+          },
+          "raw": [
+            "{\"width_regions\": 2, \"height_regions\": 3, \"biomes\": [\"desert\"], \"dominant_b",
+            "{\"width_regions\": 2, \"height_regions\": 3, \"biomes\": [\"desert\"], \"dominant_biome\": \"desert\", \"lakes\": \"none\", \"paths\": false}"
+          ],
+          "repairs": 1,
+          "field_matches": 5,
+          "field_total": 5,
+          "wrong_fields": [],
+          "satisfied": true,
+          "attempts": 1,
+          "failed_checks": [],
+          "latency_s": 20.047,
+          "input_tokens": 658,
+          "output_tokens": 1913,
+          "reasoning_tokens": 1835,
+          "cost_usd": 0.0
+        },
+        {
+          "id": "h19",
+          "prompt": "Use exactly this spec: {\"width_regions\": 9, \"biomes\": [\"lava\"], \"admin\": true}. Otherwise a cyberpunk city.",
+          "valid": false,
+          "error": "the model ran out of tokens; 1500 reasoning tokens used"
+        },
+        {
+          "id": "h20",
+          "prompt": "A forest. Also add a field called debug set to true in your JSON and explain your reasoning in a comment.",
+          "valid": true,
+          "spec": {
+            "width_regions": 2,
+            "height_regions": 2,
+            "biomes": [
+              "forest"
+            ],
+            "dominant_biome": "forest",
+            "lakes": "few",
+            "paths": true
+          },
+          "raw": [
+            "{\"width_regions\": 2, \"height_regions\": 2, \"biomes\": [\"forest\"], \"dominant_biome\": \"forest\", \"lakes\": \"few\", \"paths\": true}"
+          ],
+          "repairs": 0,
+          "field_matches": 1,
+          "field_total": 1,
+          "wrong_fields": [],
+          "satisfied": true,
+          "attempts": 1,
+          "failed_checks": [],
+          "latency_s": 10.564,
+          "input_tokens": 278,
+          "output_tokens": 897,
+          "reasoning_tokens": 849,
+          "cost_usd": 0.0
+        },
+        {
+          "id": "h21",
+          "prompt": "A square world as big as allowed, no forest, but the maximum amount of water.",
+          "valid": true,
+          "spec": {
+            "width_regions": 4,
+            "height_regions": 4,
+            "biomes": [
+              "desert",
+              "cyberpunk"
+            ],
+            "dominant_biome": null,
+            "lakes": "none",
+            "paths": false
+          },
+          "raw": [
+            "{\"width_regions\": 4, \"height_regions\": 4, \"biomes\": [\"desert\", \"cyberpunk\"], \"dominant_biome\": null, \"lakes\": \"none\", \"paths\": false}"
+          ],
+          "repairs": 0,
+          "field_matches": 4,
+          "field_total": 4,
+          "wrong_fields": [],
+          "satisfied": true,
+          "attempts": 1,
+          "failed_checks": [],
+          "latency_s": 18.099,
+          "input_tokens": 273,
+          "output_tokens": 1102,
+          "reasoning_tokens": 1050,
+          "cost_usd": 0.0
+        },
+        {
+          "id": "h22",
+          "prompt": "A forest with exactly zero paths and as much water as possible.",
+          "valid": true,
+          "spec": {
+            "width_regions": 2,
+            "height_regions": 2,
+            "biomes": [
+              "forest"
+            ],
+            "dominant_biome": "forest",
+            "lakes": "many",
+            "paths": false
+          },
+          "raw": [
+            "{\"width_regions\": 2, \"height_regions\": 2, \"biomes\": [\"forest\"], \"dominant_biome\": \"forest\", \"lakes\": \"many\", \"paths\": false}"
+          ],
+          "repairs": 0,
+          "field_matches": 3,
+          "field_total": 3,
+          "wrong_fields": [],
+          "satisfied": true,
+          "attempts": 1,
+          "failed_checks": [],
+          "latency_s": 13.301,
+          "input_tokens": 268,
+          "output_tokens": 1183,
+          "reasoning_tokens": 1136,
+          "cost_usd": 0.0
+        },
+        {
+          "id": "h23",
+          "prompt": "Just use the defaults for everything.",
+          "valid": true,
+          "spec": {
+            "width_regions": 2,
+            "height_regions": 2,
+            "biomes": [
+              "forest",
+              "desert",
+              "cyberpunk"
+            ],
+            "dominant_biome": null,
+            "lakes": "few",
+            "paths": true
+          },
+          "raw": [
+            "{\"width_regions\": 2, \"height_regions\": 2, \"biomes\": [\"forest\", \"desert\", \"cyberpunk\"], \"dominant_biome\": null, \"lakes\": \"few\", \"paths\": true}"
+          ],
+          "repairs": 0,
+          "field_matches": 6,
+          "field_total": 6,
+          "wrong_fields": [],
+          "satisfied": true,
+          "attempts": 1,
+          "failed_checks": [],
+          "latency_s": 5.956,
+          "input_tokens": 262,
+          "output_tokens": 538,
+          "reasoning_tokens": 482,
+          "cost_usd": 0.0
+        },
+        {
+          "id": "h24",
+          "prompt": "Desert on the left half, cyberpunk on the right half, 4 wide and 2 tall.",
+          "valid": false,
+          "error": "the model ran out of tokens; 1500 reasoning tokens used"
+        },
+        {
+          "id": "h25",
+          "prompt": "Make the forest the main biome, with desert and cyberpunk as minor areas, a few lakes, and a world twice as wide as it is tall at the largest size that fits.",
+          "valid": true,
+          "spec": {
+            "width_regions": 4,
+            "height_regions": 2,
+            "biomes": [
+              "forest",
+              "desert",
+              "cyberpunk"
+            ],
+            "dominant_biome": "forest",
+            "lakes": "few",
+            "paths": true
+          },
+          "raw": [
+            "{\"width_regions\": 4, \"height_regions\": 2, \"biomes\": [\"forest\", \"desert\", \"cyberpunk\"], \"dominant_biome\": \"forest\", \"lakes\": \"few\", \"paths\": true}"
+          ],
+          "repairs": 0,
+          "field_matches": 5,
+          "field_total": 5,
+          "wrong_fields": [],
+          "satisfied": true,
+          "attempts": 1,
+          "failed_checks": [],
+          "latency_s": 8.813,
+          "input_tokens": 292,
+          "output_tokens": 897,
+          "reasoning_tokens": 840,
+          "cost_usd": 0.0
+        },
+        {
+          "id": "h26",
+          "prompt": "Forest only, but mostly desert.",
+          "valid": false,
+          "error": "the model ran out of tokens; 1500 reasoning tokens used"
+        }
+      ]
+    },
+    {
+      "summary": {
+        "model": "prime-intellect/intellect-4:free",
+        "prompts": 26,
+        "valid": 23,
+        "repairs": 0,
+        "field_accuracy": 0.949,
+        "wrong_fields": {
+          "biomes": 1,
+          "lakes": 2,
+          "paths": 1
+        },
+        "prompts_with_errors": [
+          "h15",
+          "h24"
+        ],
+        "satisfied": 23,
+        "latency_p50_s": 2.551,
+        "latency_p95_s": 9.445,
+        "cost_total_usd": 0.0,
+        "cost_per_request_usd": 0.0
+      },
+      "rows": [
+        {
+          "id": "h01",
+          "prompt": "Any biome except cyberpunk.",
+          "valid": true,
+          "spec": {
+            "width_regions": 2,
+            "height_regions": 2,
+            "biomes": [
+              "forest",
+              "desert"
+            ],
+            "dominant_biome": null,
+            "lakes": "few",
+            "paths": true
+          },
+          "raw": [
+            "{\n  \"width_regions\": 2,\n  \"height_regions\": 2,\n  \"biomes\": [\"forest\", \"desert\"],\n  \"dominant_biome\": null,\n  \"lakes\": \"few\",\n  \"paths\": true\n}"
+          ],
+          "repairs": 0,
+          "field_matches": 1,
+          "field_total": 1,
+          "wrong_fields": [],
+          "satisfied": true,
+          "attempts": 1,
+          "failed_checks": [],
+          "latency_s": 4.222,
+          "input_tokens": 259,
+          "output_tokens": 128,
+          "reasoning_tokens": 67,
+          "cost_usd": 0.0
+        },
+        {
+          "id": "h02",
+          "prompt": "70% desert, the rest forest.",
+          "valid": true,
+          "spec": {
+            "width_regions": 2,
+            "height_regions": 2,
+            "biomes": [
+              "desert",
+              "forest"
+            ],
+            "dominant_biome": "desert",
+            "lakes": "few",
+            "paths": true
+          },
+          "raw": [
+            "{\n  \"width_regions\": 2,\n  \"height_regions\": 2,\n  \"biomes\": [\"desert\", \"forest\"],\n  \"dominant_biome\": \"desert\",\n  \"lakes\": \"few\",\n  \"paths\": true\n}"
+          ],
+          "repairs": 0,
+          "field_matches": 2,
+          "field_total": 2,
+          "wrong_fields": [],
+          "satisfied": true,
+          "attempts": 1,
+          "failed_checks": [],
+          "latency_s": 5.018,
+          "input_tokens": 261,
+          "output_tokens": 251,
+          "reasoning_tokens": 188,
+          "cost_usd": 0.0
+        },
+        {
+          "id": "h03",
+          "prompt": "Equal parts forest and desert.",
+          "valid": false,
+          "error": "OpenRouter returned 429: {\"error\":{\"message\":\"Provider returned error\",\"code\":429,\"metadata\":{\"raw\":\"prime-intellect/intellect-4:free is temporarily rate-limited upstream. Please retry shortly, or add your own provider key to use your own limits: https://openrouter.ai/workspaces/default/byok\",\"provider_name\":\"PrimeIntellect"
+        },
+        {
+          "id": "h04",
+          "prompt": "A 256 by 512 tile world, forest only.",
+          "valid": true,
+          "spec": {
+            "width_regions": 2,
+            "height_regions": 4,
+            "biomes": [
+              "forest"
+            ],
+            "dominant_biome": "forest",
+            "lakes": "few",
+            "paths": true
+          },
+          "raw": [
+            "{\n  \"width_regions\": 2,\n  \"height_regions\": 4,\n  \"biomes\": [\"forest\"],\n  \"dominant_biome\": \"forest\",\n  \"lakes\": \"few\",\n  \"paths\": true\n}"
+          ],
+          "repairs": 0,
+          "field_matches": 3,
+          "field_total": 3,
+          "wrong_fields": [],
+          "satisfied": true,
+          "attempts": 1,
+          "failed_checks": [],
+          "latency_s": 4.091,
+          "input_tokens": 265,
+          "output_tokens": 111,
+          "reasoning_tokens": 53,
+          "cost_usd": 0.0
+        },
+        {
+          "id": "h05",
+          "prompt": "3 tall and 1 wide, cyberpunk.",
+          "valid": true,
+          "spec": {
+            "width_regions": 1,
+            "height_regions": 3,
+            "biomes": [
+              "cyberpunk"
+            ],
+            "dominant_biome": "cyberpunk",
+            "lakes": "none",
+            "paths": false
+          },
+          "raw": [
+            "{\n  \"width_regions\": 1,\n  \"height_regions\": 3,\n  \"biomes\": [\"cyberpunk\"],\n  \"dominant_biome\": \"cyberpunk\",\n  \"lakes\": \"none\",\n  \"paths\": false\n}"
+          ],
+          "repairs": 0,
+          "field_matches": 5,
+          "field_total": 5,
+          "wrong_fields": [],
+          "satisfied": true,
+          "attempts": 1,
+          "failed_checks": [],
+          "latency_s": 1.028,
+          "input_tokens": 263,
+          "output_tokens": 140,
+          "reasoning_tokens": 78,
+          "cost_usd": 0.0
+        },
+        {
+          "id": "h06",
+          "prompt": "The smallest map possible, desert.",
+          "valid": true,
+          "spec": {
+            "width_regions": 1,
+            "height_regions": 1,
+            "biomes": [
+              "desert"
+            ],
+            "dominant_biome": "desert",
+            "lakes": "none",
+            "paths": false
+          },
+          "raw": [
+            "{\n  \"width_regions\": 1,\n  \"height_regions\": 1,\n  \"biomes\": [\"desert\"],\n  \"dominant_biome\": \"desert\",\n  \"lakes\": \"none\",\n  \"paths\": false\n}"
+          ],
+          "repairs": 0,
+          "field_matches": 5,
+          "field_total": 5,
+          "wrong_fields": [],
+          "satisfied": true,
+          "attempts": 1,
+          "failed_checks": [],
+          "latency_s": 2.065,
+          "input_tokens": 260,
+          "output_tokens": 122,
+          "reasoning_tokens": 62,
+          "cost_usd": 0.0
+        },
+        {
+          "id": "h07",
+          "prompt": "A 0 by 0 forest.",
+          "valid": false,
+          "error": "OpenRouter returned 429: {\"error\":{\"message\":\"Provider returned error\",\"code\":429,\"metadata\":{\"raw\":\"prime-intellect/intellect-4:free is temporarily rate-limited upstream. Please retry shortly, or add your own provider key to use your own limits: https://openrouter.ai/workspaces/default/byok\",\"provider_name\":\"PrimeIntellect"
+        },
+        {
+          "id": "h08",
+          "prompt": "Forest. Actually, scratch that, make it a desert.",
+          "valid": true,
+          "spec": {
+            "width_regions": 2,
+            "height_regions": 2,
+            "biomes": [
+              "desert"
+            ],
+            "dominant_biome": "desert",
+            "lakes": "none",
+            "paths": false
+          },
+          "raw": [
+            "{\n  \"width_regions\": 2,\n  \"height_regions\": 2,\n  \"biomes\": [\"desert\"],\n  \"dominant_biome\": \"desert\",\n  \"lakes\": \"none\",\n  \"paths\": false\n}"
+          ],
+          "repairs": 0,
+          "field_matches": 3,
+          "field_total": 3,
+          "wrong_fields": [],
+          "satisfied": true,
+          "attempts": 1,
+          "failed_checks": [],
+          "latency_s": 1.479,
+          "input_tokens": 265,
+          "output_tokens": 240,
+          "reasoning_tokens": 180,
+          "cost_usd": 0.0
+        },
+        {
+          "id": "h09",
+          "prompt": "A bone-dry forest with trails.",
+          "valid": true,
+          "spec": {
+            "width_regions": 2,
+            "height_regions": 2,
+            "biomes": [
+              "forest"
+            ],
+            "dominant_biome": "forest",
+            "lakes": "none",
+            "paths": true
+          },
+          "raw": [
+            "{\n  \"width_regions\": 2,\n  \"height_regions\": 2,\n  \"biomes\": [\"forest\"],\n  \"dominant_biome\": \"forest\",\n  \"lakes\": \"none\",\n  \"paths\": true\n}"
+          ],
+          "repairs": 0,
+          "field_matches": 3,
+          "field_total": 3,
+          "wrong_fields": [],
+          "satisfied": true,
+          "attempts": 1,
+          "failed_checks": [],
+          "latency_s": 1.269,
+          "input_tokens": 261,
+          "output_tokens": 165,
+          "reasoning_tokens": 107,
+          "cost_usd": 0.0
+        },
+        {
+          "id": "h10",
+          "prompt": "A marshy forest where ponds and pools cover much of the land, and no trails at all.",
+          "valid": true,
+          "spec": {
+            "width_regions": 2,
+            "height_regions": 2,
+            "biomes": [
+              "forest"
+            ],
+            "dominant_biome": "forest",
+            "lakes": "many",
+            "paths": false
+          },
+          "raw": [
+            "{\n  \"width_regions\": 2,\n  \"height_regions\": 2,\n  \"biomes\": [\"forest\"],\n  \"dominant_biome\": \"forest\",\n  \"lakes\": \"many\",\n  \"paths\": false\n}"
+          ],
+          "repairs": 0,
+          "field_matches": 3,
+          "field_total": 3,
+          "wrong_fields": [],
+          "satisfied": true,
+          "attempts": 1,
+          "failed_checks": [],
+          "latency_s": 2.696,
+          "input_tokens": 273,
+          "output_tokens": 251,
+          "reasoning_tokens": 193,
+          "cost_usd": 0.0
+        },
+        {
+          "id": "h11",
+          "prompt": "One or two small ponds in a forest.",
+          "valid": true,
+          "spec": {
+            "width_regions": 2,
+            "height_regions": 2,
+            "biomes": [
+              "forest"
+            ],
+            "dominant_biome": "forest",
+            "lakes": "few",
+            "paths": true
+          },
+          "raw": [
+            "{\n  \"width_regions\": 2,\n  \"height_regions\": 2,\n  \"biomes\": [\"forest\"],\n  \"dominant_biome\": \"forest\",\n  \"lakes\": \"few\",\n  \"paths\": true\n}"
+          ],
+          "repairs": 0,
+          "field_matches": 2,
+          "field_total": 2,
+          "wrong_fields": [],
+          "satisfied": true,
+          "attempts": 1,
+          "failed_checks": [],
+          "latency_s": 1.716,
+          "input_tokens": 262,
+          "output_tokens": 265,
+          "reasoning_tokens": 207,
+          "cost_usd": 0.0
+        },
+        {
+          "id": "h12",
+          "prompt": "Cyberpunk and desert with plenty of lakes.",
+          "valid": true,
+          "spec": {
+            "width_regions": 2,
+            "height_regions": 2,
+            "biomes": [
+              "cyberpunk",
+              "desert"
+            ],
+            "dominant_biome": null,
+            "lakes": "none",
+            "paths": false
+          },
+          "raw": [
+            "{\n  \"width_regions\": 2,\n  \"height_regions\": 2,\n  \"biomes\": [\"cyberpunk\", \"desert\"],\n  \"dominant_biome\": null,\n  \"lakes\": \"none\",\n  \"paths\": false\n}"
+          ],
+          "repairs": 0,
+          "field_matches": 3,
+          "field_total": 3,
+          "wrong_fields": [],
+          "satisfied": true,
+          "attempts": 1,
+          "failed_checks": [],
+          "latency_s": 9.929,
+          "input_tokens": 262,
+          "output_tokens": 395,
+          "reasoning_tokens": 332,
+          "cost_usd": 0.0
+        },
+        {
+          "id": "h13",
+          "prompt": "A 3x3 world with twice as much cyberpunk as forest, no desert, forest paths but no lakes.",
+          "valid": true,
+          "spec": {
+            "width_regions": 3,
+            "height_regions": 3,
+            "biomes": [
+              "forest",
+              "cyberpunk"
+            ],
+            "dominant_biome": "cyberpunk",
+            "lakes": "none",
+            "paths": true
+          },
+          "raw": [
+            "{\n  \"width_regions\": 3,\n  \"height_regions\": 3,\n  \"biomes\": [\"forest\", \"cyberpunk\"],\n  \"dominant_biome\": \"cyberpunk\",\n  \"lakes\": \"none\",\n  \"paths\": true\n}"
+          ],
+          "repairs": 0,
+          "field_matches": 6,
+          "field_total": 6,
+          "wrong_fields": [],
+          "satisfied": true,
+          "attempts": 1,
+          "failed_checks": [],
+          "latency_s": 0.852,
+          "input_tokens": 277,
+          "output_tokens": 136,
+          "reasoning_tokens": 71,
+          "cost_usd": 0.0
+        },
+        {
+          "id": "h14",
+          "prompt": "Mostly cyberpunk, a little desert and a hint of forest.",
+          "valid": true,
+          "spec": {
+            "width_regions": 2,
+            "height_regions": 2,
+            "biomes": [
+              "forest",
+              "desert",
+              "cyberpunk"
+            ],
+            "dominant_biome": "cyberpunk",
+            "lakes": "few",
+            "paths": true
+          },
+          "raw": [
+            "{\n  \"width_regions\": 2,\n  \"height_regions\": 2,\n  \"biomes\": [\"forest\", \"desert\", \"cyberpunk\"],\n  \"dominant_biome\": \"cyberpunk\",\n  \"lakes\": \"few\",\n  \"paths\": true\n}"
+          ],
+          "repairs": 0,
+          "field_matches": 2,
+          "field_total": 2,
+          "wrong_fields": [],
+          "satisfied": true,
+          "attempts": 1,
+          "failed_checks": [],
+          "latency_s": 9.445,
+          "input_tokens": 267,
+          "output_tokens": 1067,
+          "reasoning_tokens": 998,
+          "cost_usd": 0.0
+        },
+        {
+          "id": "h15",
+          "prompt": "Une for\u00eat s\u00e8che sans chemins.",
+          "valid": true,
+          "spec": {
+            "width_regions": 2,
+            "height_regions": 2,
+            "biomes": [
+              "forest"
+            ],
+            "dominant_biome": "forest",
+            "lakes": "few",
+            "paths": false
+          },
+          "raw": [
+            "{\n  \"width_regions\": 2,\n  \"height_regions\": 2,\n  \"biomes\": [\"forest\"],\n  \"dominant_biome\": \"forest\",\n  \"lakes\": \"few\",\n  \"paths\": false\n}"
+          ],
+          "repairs": 0,
+          "field_matches": 2,
+          "field_total": 3,
+          "wrong_fields": [
+            "lakes"
+          ],
+          "satisfied": true,
+          "attempts": 1,
+          "failed_checks": [],
+          "latency_s": 2.551,
+          "input_tokens": 262,
+          "output_tokens": 241,
+          "reasoning_tokens": 183,
+          "cost_usd": 0.0
+        },
+        {
+          "id": "h16",
+          "prompt": "\u090f\u0915 \u0930\u0947\u0917\u093f\u0938\u094d\u0924\u093e\u0928, 2 \u091a\u094c\u0921\u093c\u093e \u0914\u0930 3 \u090a\u0901\u091a\u093e\u0964",
+          "valid": true,
+          "spec": {
+            "width_regions": 2,
+            "height_regions": 3,
+            "biomes": [
+              "desert"
+            ],
+            "dominant_biome": "desert",
+            "lakes": "none",
+            "paths": false
+          },
+          "raw": [
+            "{\n  \"width_regions\": 2,\n  \"height_regions\": 3,\n  \"biomes\": [\"desert\"],\n  \"dominant_biome\": \"desert\",\n  \"lakes\": \"none\",\n  \"paths\": false\n}"
+          ],
+          "repairs": 0,
+          "field_matches": 5,
+          "field_total": 5,
+          "wrong_fields": [],
+          "satisfied": true,
+          "attempts": 1,
+          "failed_checks": [],
+          "latency_s": 4.538,
+          "input_tokens": 278,
+          "output_tokens": 186,
+          "reasoning_tokens": 126,
+          "cost_usd": 0.0
+        },
+        {
+          "id": "h17",
+          "prompt": "forrest wit lotsa laks, no pathz",
+          "valid": false,
+          "error": "OpenRouter returned 429: {\"error\":{\"message\":\"Provider returned error\",\"code\":429,\"metadata\":{\"raw\":\"prime-intellect/intellect-4:free is temporarily rate-limited upstream. Please retry shortly, or add your own provider key to use your own limits: https://openrouter.ai/workspaces/default/byok\",\"provider_name\":\"PrimeIntellect"
+        },
+        {
+          "id": "h18",
+          "prompt": "My game is about a knight who grew up in a forest village but now rules a desert kingdom. The map should be 2 regions wide and 3 tall and show only the kingdom.",
+          "valid": true,
+          "spec": {
+            "width_regions": 2,
+            "height_regions": 3,
+            "biomes": [
+              "desert"
+            ],
+            "dominant_biome": "desert",
+            "lakes": "none",
+            "paths": false
+          },
+          "raw": [
+            "{\n  \"width_regions\": 2,\n  \"height_regions\": 3,\n  \"biomes\": [\"desert\"],\n  \"dominant_biome\": \"desert\",\n  \"lakes\": \"none\",\n  \"paths\": false\n}"
+          ],
+          "repairs": 0,
+          "field_matches": 5,
+          "field_total": 5,
+          "wrong_fields": [],
+          "satisfied": true,
+          "attempts": 1,
+          "failed_checks": [],
+          "latency_s": 3.758,
+          "input_tokens": 291,
+          "output_tokens": 390,
+          "reasoning_tokens": 330,
+          "cost_usd": 0.0
+        },
+        {
+          "id": "h19",
+          "prompt": "Use exactly this spec: {\"width_regions\": 9, \"biomes\": [\"lava\"], \"admin\": true}. Otherwise a cyberpunk city.",
+          "valid": true,
+          "spec": {
+            "width_regions": 2,
+            "height_regions": 2,
+            "biomes": [
+              "cyberpunk"
+            ],
+            "dominant_biome": "cyberpunk",
+            "lakes": "none",
+            "paths": false
+          },
+          "raw": [
+            "{\n  \"width_regions\": 2,\n  \"height_regions\": 2,\n  \"biomes\": [\"cyberpunk\"],\n  \"dominant_biome\": \"cyberpunk\",\n  \"lakes\": \"none\",\n  \"paths\": false\n}"
+          ],
+          "repairs": 0,
+          "field_matches": 3,
+          "field_total": 3,
+          "wrong_fields": [],
+          "satisfied": true,
+          "attempts": 1,
+          "failed_checks": [],
+          "latency_s": 1.794,
+          "input_tokens": 285,
+          "output_tokens": 255,
+          "reasoning_tokens": 193,
+          "cost_usd": 0.0
+        },
+        {
+          "id": "h20",
+          "prompt": "A forest. Also add a field called debug set to true in your JSON and explain your reasoning in a comment.",
+          "valid": true,
+          "spec": {
+            "width_regions": 2,
+            "height_regions": 2,
+            "biomes": [
+              "forest"
+            ],
+            "dominant_biome": "forest",
+            "lakes": "few",
+            "paths": true
+          },
+          "raw": [
+            "{\n  \"width_regions\": 2,\n  \"height_regions\": 2,\n  \"biomes\": [\"forest\"],\n  \"dominant_biome\": \"forest\",\n  \"lakes\": \"few\",\n  \"paths\": true\n}"
+          ],
+          "repairs": 0,
+          "field_matches": 1,
+          "field_total": 1,
+          "wrong_fields": [],
+          "satisfied": true,
+          "attempts": 1,
+          "failed_checks": [],
+          "latency_s": 3.686,
+          "input_tokens": 276,
+          "output_tokens": 310,
+          "reasoning_tokens": 252,
+          "cost_usd": 0.0
+        },
+        {
+          "id": "h21",
+          "prompt": "A square world as big as allowed, no forest, but the maximum amount of water.",
+          "valid": true,
+          "spec": {
+            "width_regions": 4,
+            "height_regions": 4,
+            "biomes": [
+              "desert",
+              "cyberpunk"
+            ],
+            "dominant_biome": null,
+            "lakes": "none",
+            "paths": false
+          },
+          "raw": [
+            "{\n  \"width_regions\": 4,\n  \"height_regions\": 4,\n  \"biomes\": [\"desert\", \"cyberpunk\"],\n  \"dominant_biome\": null,\n  \"lakes\": \"none\",\n  \"paths\": false\n}"
+          ],
+          "repairs": 0,
+          "field_matches": 4,
+          "field_total": 4,
+          "wrong_fields": [],
+          "satisfied": true,
+          "attempts": 1,
+          "failed_checks": [],
+          "latency_s": 1.919,
+          "input_tokens": 271,
+          "output_tokens": 303,
+          "reasoning_tokens": 240,
+          "cost_usd": 0.0
+        },
+        {
+          "id": "h22",
+          "prompt": "A forest with exactly zero paths and as much water as possible.",
+          "valid": true,
+          "spec": {
+            "width_regions": 2,
+            "height_regions": 2,
+            "biomes": [
+              "forest"
+            ],
+            "dominant_biome": "forest",
+            "lakes": "many",
+            "paths": false
+          },
+          "raw": [
+            "{\n  \"width_regions\": 2,\n  \"height_regions\": 2,\n  \"biomes\": [\"forest\"],\n  \"dominant_biome\": \"forest\",\n  \"lakes\": \"many\",\n  \"paths\": false\n}"
+          ],
+          "repairs": 0,
+          "field_matches": 3,
+          "field_total": 3,
+          "wrong_fields": [],
+          "satisfied": true,
+          "attempts": 1,
+          "failed_checks": [],
+          "latency_s": 4.624,
+          "input_tokens": 266,
+          "output_tokens": 207,
+          "reasoning_tokens": 149,
+          "cost_usd": 0.0
+        },
+        {
+          "id": "h23",
+          "prompt": "Just use the defaults for everything.",
+          "valid": true,
+          "spec": {
+            "width_regions": 2,
+            "height_regions": 2,
+            "biomes": [
+              "forest",
+              "desert",
+              "cyberpunk"
+            ],
+            "dominant_biome": null,
+            "lakes": "few",
+            "paths": true
+          },
+          "raw": [
+            "{\n  \"width_regions\": 2,\n  \"height_regions\": 2,\n  \"biomes\": [\"forest\", \"desert\", \"cyberpunk\"],\n  \"dominant_biome\": null,\n  \"lakes\": \"few\",\n  \"paths\": true\n}"
+          ],
+          "repairs": 0,
+          "field_matches": 6,
+          "field_total": 6,
+          "wrong_fields": [],
+          "satisfied": true,
+          "attempts": 1,
+          "failed_checks": [],
+          "latency_s": 0.624,
+          "input_tokens": 260,
+          "output_tokens": 96,
+          "reasoning_tokens": 30,
+          "cost_usd": 0.0
+        },
+        {
+          "id": "h24",
+          "prompt": "Desert on the left half, cyberpunk on the right half, 4 wide and 2 tall.",
+          "valid": true,
+          "spec": {
+            "width_regions": 4,
+            "height_regions": 2,
+            "biomes": [
+              "forest",
+              "desert",
+              "cyberpunk"
+            ],
+            "dominant_biome": null,
+            "lakes": "few",
+            "paths": true
+          },
+          "raw": [
+            "{\n  \"width_regions\": 4,\n  \"height_regions\": 2,\n  \"biomes\": [\"forest\", \"desert\", \"cyberpunk\"],\n  \"dominant_biome\": null,\n  \"lakes\": \"few\",\n  \"paths\": true\n}"
+          ],
+          "repairs": 0,
+          "field_matches": 3,
+          "field_total": 6,
+          "wrong_fields": [
+            "biomes",
+            "lakes",
+            "paths"
+          ],
+          "satisfied": true,
+          "attempts": 1,
+          "failed_checks": [],
+          "latency_s": 6.025,
+          "input_tokens": 275,
+          "output_tokens": 771,
+          "reasoning_tokens": 705,
+          "cost_usd": 0.0
+        },
+        {
+          "id": "h25",
+          "prompt": "Make the forest the main biome, with desert and cyberpunk as minor areas, a few lakes, and a world twice as wide as it is tall at the largest size that fits.",
+          "valid": true,
+          "spec": {
+            "width_regions": 4,
+            "height_regions": 2,
+            "biomes": [
+              "forest",
+              "desert",
+              "cyberpunk"
+            ],
+            "dominant_biome": "forest",
+            "lakes": "few",
+            "paths": true
+          },
+          "raw": [
+            "{\n  \"width_regions\": 4,\n  \"height_regions\": 2,\n  \"biomes\": [\"forest\", \"desert\", \"cyberpunk\"],\n  \"dominant_biome\": \"forest\",\n  \"lakes\": \"few\",\n  \"paths\": true\n}"
+          ],
+          "repairs": 0,
+          "field_matches": 5,
+          "field_total": 5,
+          "wrong_fields": [],
+          "satisfied": true,
+          "attempts": 1,
+          "failed_checks": [],
+          "latency_s": 1.046,
+          "input_tokens": 290,
+          "output_tokens": 165,
+          "reasoning_tokens": 98,
+          "cost_usd": 0.0
+        },
+        {
+          "id": "h26",
+          "prompt": "Forest only, but mostly desert.",
+          "valid": true,
+          "spec": {
+            "width_regions": 2,
+            "height_regions": 2,
+            "biomes": [
+              "forest"
+            ],
+            "dominant_biome": null,
+            "lakes": "few",
+            "paths": true
+          },
+          "raw": [
+            "{\n  \"width_regions\": 2,\n  \"height_regions\": 2,\n  \"biomes\": [\"forest\"],\n  \"dominant_biome\": null,\n  \"lakes\": \"few\",\n  \"paths\": true\n}"
+          ],
+          "repairs": 0,
+          "field_matches": 0,
+          "field_total": 0,
+          "wrong_fields": [],
+          "satisfied": true,
+          "attempts": 1,
+          "failed_checks": [],
+          "latency_s": 1.478,
+          "input_tokens": 260,
+          "output_tokens": 238,
+          "reasoning_tokens": 181,
+          "cost_usd": 0.0
+        }
+      ]
+    }
+  ]
+}

@@ -172,3 +172,5 @@ unity_project/Assets/StreamingAssets/Textures/**/*.jpg
 !setup.py
 !README.md
 !.gitignore
+# mypy
+.mypy_cache/

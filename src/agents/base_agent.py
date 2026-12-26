@@ -55,6 +55,10 @@ class BaseAgent(ABC):
         self.state = AgentState.INITIALIZING
         self._running = False
         self._thread = None
+        # Event callbacks run on the router's thread pool, while messages run on this
+        # agent's thread. One lock makes them take turns, so agent state is never
+        # changed by two threads at once.
+        self._handler_lock = threading.RLock()
         
         # Message handling
         self._message_handlers: Dict[MessageType, Callable] = {}
@@ -148,7 +152,8 @@ class BaseAgent(ABC):
         
         if handler:
             try:
-                handler(message)
+                with self._handler_lock:
+                    handler(message)
             except Exception as e:
                 logger.error(f"Error in handler for {message.message_type}: {e}")
                 
@@ -162,8 +167,12 @@ class BaseAgent(ABC):
         """Subscribe to an event type or pattern"""
         if callback is None:
             callback = self.handle_event
-            
-        self.router.subscribe_event(event_type, self.agent_id, callback)
+
+        def locked_callback(message: Message, callback=callback):
+            with self._handler_lock:
+                callback(message)
+
+        self.router.subscribe_event(event_type, self.agent_id, locked_callback)
         self._subscribed_events.add(event_type)
         
         if '*' in event_type:

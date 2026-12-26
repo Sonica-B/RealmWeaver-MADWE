@@ -1,265 +1,183 @@
-# src/unity_integration/unity_bridge.py
-import asyncio
+"""
+TCP bridge between the Python agents and the Unity client.
+
+Each message is a 4-byte length prefix in network byte order (big-endian, which is
+what MADWE-Unity/Assets/Scripts/TileManager.cs reads) followed by that many bytes
+of UTF-8 JSON. Every message is a JSON object with a string "type".
+
+Host and port come from MADWE_BRIDGE_HOST and MADWE_BRIDGE_PORT. The default port,
+5005, is the one the Unity client connects to.
+"""
 import json
-import time
-from typing import Dict, Any, Callable
-import threading
-from queue import Queue, Empty
-import struct
+import logging
+import os
 import socket
+import struct
+import threading
+import time
+from collections import deque
+from typing import Any, Callable, Dict, Optional
+
+logger = logging.getLogger(__name__)
+
+HEADER = struct.Struct("!I")  # unsigned 32-bit length, network byte order
+MAX_FRAME_BYTES = 16 * 1024 * 1024  # a corrupt header must not make us allocate 4 GB
+
+
+def recv_exact(sock: socket.socket, n: int) -> Optional[bytes]:
+    """Read exactly n bytes, or return None if the peer closes first.
+    TCP may deliver one message in several pieces, so one recv() is not enough."""
+    buf = bytearray()
+    while len(buf) < n:
+        chunk = sock.recv(n - len(buf))
+        if not chunk:
+            return None
+        buf += chunk
+    return bytes(buf)
+
+
+def send_frame(sock: socket.socket, message: Dict[str, Any]) -> None:
+    data = json.dumps(message).encode("utf-8")
+    if len(data) > MAX_FRAME_BYTES:
+        raise ValueError(f"message of {len(data)} bytes exceeds {MAX_FRAME_BYTES}")
+    sock.sendall(HEADER.pack(len(data)) + data)
+
+
+def recv_frame(sock: socket.socket) -> Optional[Dict[str, Any]]:
+    """Read one message. Returns None when the peer closed the connection.
+    Raises ValueError for an oversized or malformed message."""
+    header = recv_exact(sock, HEADER.size)
+    if header is None:
+        return None
+    (length,) = HEADER.unpack(header)
+    if length > MAX_FRAME_BYTES:
+        raise ValueError(f"frame of {length} bytes exceeds {MAX_FRAME_BYTES}")
+    body = recv_exact(sock, length)
+    if body is None:
+        return None
+    message = json.loads(body.decode("utf-8"))
+    if not isinstance(message, dict) or not isinstance(message.get("type"), str):
+        raise ValueError("a message must be a JSON object with a string 'type'")
+    return message
+
 
 class UnityBridge:
-    """
-    High-performance Unity-Python bridge using named pipes
-    Target: <50ms latency for real-time communication
-    """
-    
-    def __init__(self, pipe_name: str = "madwe_pipe", port: int = 12345):
-        self.pipe_name = pipe_name
-        self.port = port
-        self.socket = None
-        self.is_connected = False
-        
-        # Message queues
-        self.outbound_queue = Queue()
-        self.inbound_queue = Queue()
-        
-        # Callbacks
-        self.message_handlers = {}
-        
-        # Performance monitoring
-        self.message_times = []
-        self.request_cache = {}  # Caching layer
-        
-        # Threading
-        self._running = False
-        self._threads = []
-    
-    def start(self):
-        """Start the bridge communication"""
-        self._running = True
-        
-        # Start socket server
-        server_thread = threading.Thread(target=self._socket_server)
-        server_thread.daemon = True
-        server_thread.start()
-        self._threads.append(server_thread)
-        
-        # Start message processor
-        processor_thread = threading.Thread(target=self._process_messages)
-        processor_thread.daemon = True
-        processor_thread.start()
-        self._threads.append(processor_thread)
-        
-        print(f"Unity bridge started on port {self.port}")
-    
-    def stop(self):
-        """Stop the bridge communication"""
-        self._running = False
-        if self.socket:
-            self.socket.close()
-    
-    def _socket_server(self):
-        """Socket server for Unity communication"""
-        server_socket = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
-        server_socket.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
-        server_socket.bind(('localhost', self.port))
-        server_socket.listen(1)
-        
-        print(f"Waiting for Unity connection on port {self.port}")
-        
-        while self._running:
-            try:
-                client_socket, address = server_socket.accept()
-                self.socket = client_socket
-                self.is_connected = True
-                print(f"Unity connected from {address}")
-                
-                # Handle client messages
-                while self._running and self.is_connected:
-                    try:
-                        # Read message length (4 bytes)
-                        length_data = client_socket.recv(4)
-                        if not length_data:
-                            break
-                        
-                        message_length = struct.unpack('I', length_data)[0]
-                        
-                        # Read message data
-                        message_data = b''
-                        while len(message_data) < message_length:
-                            chunk = client_socket.recv(message_length - len(message_data))
-                            if not chunk:
-                                break
-                            message_data += chunk
-                        
-                        # Process message
-                        message = json.loads(message_data.decode('utf-8'))
-                        message['timestamp'] = time.time()
-                        self.inbound_queue.put(message)
-                        
-                    except Exception as e:
-                        print(f"Error receiving message: {e}")
-                        break
-                
-                self.is_connected = False
-                client_socket.close()
-                
-            except Exception as e:
-                if self._running:
-                    print(f"Socket server error: {e}")
-                break
-        
-        server_socket.close()
-    
-    def _process_messages(self):
-        """Process inbound messages"""
-        while self._running:
-            try:
-                # Process inbound messages
-                try:
-                    message = self.inbound_queue.get(timeout=0.1)
-                    self._handle_message(message)
-                except Empty:
-                    pass
-                
-                # Send outbound messages
-                try:
-                    message = self.outbound_queue.get_nowait()
-                    self._send_message(message)
-                except Empty:
-                    pass
-                    
-            except Exception as e:
-                print(f"Message processing error: {e}")
-    
-    def _handle_message(self, message: Dict[str, Any]):
-        """Handle incoming message from Unity"""
-        start_time = time.time()
-        
-        message_type = message.get('type')
-        if message_type in self.message_handlers:
-            try:
-                response = self.message_handlers[message_type](message)
-                if response:
-                    response['request_id'] = message.get('request_id')
-                    self.send_message(response)
-            except Exception as e:
-                print(f"Error handling message {message_type}: {e}")
-        
-        # Track performance
-        processing_time = (time.time() - start_time) * 1000  # ms
-        self.message_times.append(processing_time)
-        if len(self.message_times) > 1000:
-            self.message_times.pop(0)
-    
-    def _send_message(self, message: Dict[str, Any]):
-        """Send message to Unity"""
-        if not self.is_connected:
-            return False
-        
-        try:
-            # Serialize message
-            message_data = json.dumps(message).encode('utf-8')
-            message_length = len(message_data)
-            
-            # Send length header + data
-            length_header = struct.pack('I', message_length)
-            self.socket.send(length_header + message_data)
-            return True
-            
-        except Exception as e:
-            print(f"Error sending message: {e}")
-            return False
-    
-    def send_message(self, message: Dict[str, Any]):
-        """Queue message for sending"""
-        self.outbound_queue.put(message)
-    
-    def register_handler(self, message_type: str, handler: Callable):
-        """Register message handler"""
-        self.message_handlers[message_type] = handler
-    
-    def get_performance_stats(self) -> Dict[str, float]:
-        """Get performance statistics"""
-        if not self.message_times:
-            return {}
-        
-        return {
-            'avg_latency_ms': sum(self.message_times) / len(self.message_times),
-            'max_latency_ms': max(self.message_times),
-            'min_latency_ms': min(self.message_times),
-            'total_messages': len(self.message_times)
-        }
+    """Serves one Unity client at a time.
 
-# Unity message handlers
-class UnityMessageHandlers:
-    """Handlers for different Unity message types"""
-    
-    def __init__(self, world_generator, asset_generator):
-        self.world_generator = world_generator
-        self.asset_generator = asset_generator
-    
-    def handle_generate_terrain(self, message: Dict[str, Any]) -> Dict[str, Any]:
-        """Handle terrain generation request"""
-        try:
-            # Extract parameters
-            size = message.get('size', [64, 64])
-            biome = message.get('biome', 'forest')
-            seed = message.get('seed', None)
-            
-            # Check cache first
-            cache_key = f"terrain_{size[0]}x{size[1]}_{biome}_{seed}"
-            if cache_key in self.request_cache:
-                return self.request_cache[cache_key]
-            
-            # Generate terrain
-            terrain_data = self.world_generator.generate_terrain(size, biome, seed)
-            
-            response = {
-                'type': 'terrain_generated',
-                'data': terrain_data.tolist(),
-                'metadata': {
-                    'size': size,
-                    'biome': biome,
-                    'generation_time': time.time()
-                }
-            }
-            
-            # Cache response
-            self.request_cache[cache_key] = response
-            
-            return response
-            
-        except Exception as e:
-            return {
-                'type': 'error',
-                'message': f"Terrain generation failed: {str(e)}"
-            }
-    
-    def handle_generate_asset(self, message: Dict[str, Any]) -> Dict[str, Any]:
-        """Handle asset generation request"""
-        try:
-            asset_type = message.get('asset_type', 'texture')
-            style = message.get('style', 'forest')
-            resolution = message.get('resolution', [256, 256])
-            
-            # Generate asset
-            asset_data = self.asset_generator.generate_asset(asset_type, style, resolution)
-            
-            return {
-                'type': 'asset_generated',
-                'asset_type': asset_type,
-                'data': asset_data,
-                'metadata': {
-                    'style': style,
-                    'resolution': resolution,
-                    'generation_time': time.time()
-                }
-            }
-            
-        except Exception as e:
-            return {
-                'type': 'error',
-                'message': f"Asset generation failed: {str(e)}"
-            }
+    An incoming message goes to the handler registered for its "type". The handler's
+    return value, if any, is sent back with the same "request_id". A handler raises
+    ValueError for bad input; the client then gets an error message, not a crash.
+    """
+
+    def __init__(self, host: Optional[str] = None, port: Optional[int] = None):
+        self.host = host or os.environ.get("MADWE_BRIDGE_HOST", "127.0.0.1")
+        self.port = int(port if port is not None else os.environ.get("MADWE_BRIDGE_PORT", 5005))
+        self.message_handlers: Dict[str, Callable[[Dict[str, Any]], Optional[Dict[str, Any]]]] = {}
+        self.handler_times_ms: deque = deque(maxlen=1000)
+        self.is_connected = False
+        self._client: Optional[socket.socket] = None
+        self._server: Optional[socket.socket] = None
+        self._send_lock = threading.Lock()  # the reader thread and agent threads both send
+        self._running = False
+        self._thread: Optional[threading.Thread] = None
+
+    def start(self):
+        self._server = socket.create_server((self.host, self.port))
+        self.port = self._server.getsockname()[1]  # port 0 asks the OS for a free port
+        self._server.settimeout(0.5)  # wake up from accept() to notice stop()
+        self._running = True
+        self._thread = threading.Thread(target=self._serve, daemon=True)
+        self._thread.start()
+        logger.info("Unity bridge listening on %s:%d", self.host, self.port)
+
+    def stop(self):
+        self._running = False
+        for sock in (self._client, self._server):
+            if sock is not None:
+                try:
+                    sock.close()  # also unblocks a recv() in the reader thread
+                except OSError:
+                    pass
+        if self._thread:
+            self._thread.join(timeout=2.0)
+
+    def _serve(self):
+        while self._running:
+            try:
+                client, address = self._server.accept()
+            except socket.timeout:
+                continue
+            except OSError:
+                if self._running:
+                    logger.exception("Unity bridge accept failed")
+                break
+            client.settimeout(None)
+            self._client, self.is_connected = client, True
+            logger.info("Unity connected from %s", address)
+            try:
+                while self._running:
+                    message = recv_frame(client)
+                    if message is None:
+                        break
+                    self._handle_message(message)
+            except (OSError, ValueError, UnicodeDecodeError) as e:
+                if self._running:
+                    logger.warning("Dropping Unity client after a bad frame: %s", e)
+            except Exception:
+                # Anything else, such as RecursionError from deeply nested JSON, must
+                # cost only this client. Before, it ended the only server thread.
+                logger.exception("Dropping Unity client after an unexpected error")
+            finally:
+                self.is_connected, self._client = False, None
+                client.close()
+                logger.info("Unity disconnected")
+
+    def _handle_message(self, message: Dict[str, Any]):
+        start = time.perf_counter()
+        handler = self.message_handlers.get(message["type"])
+        response: Optional[Dict[str, Any]]
+        if handler is None:
+            response = {"type": "error", "message": f"unknown message type {message['type']!r}"}
+        else:
+            try:
+                response = handler(message)
+            except ValueError as e:
+                response = {"type": "error", "message": str(e)}
+            except Exception:
+                logger.exception("Handler for %r failed", message["type"])
+                response = {"type": "error", "message": "internal error"}
+        if response is not None:
+            response.setdefault("request_id", message.get("request_id"))
+            self.send_message(response)
+        self.handler_times_ms.append((time.perf_counter() - start) * 1000)
+
+    def send_message(self, message: Dict[str, Any]) -> bool:
+        """Send one message to the connected client. Returns False if none is connected."""
+        client = self._client
+        if client is None:
+            return False
+        with self._send_lock:
+            try:
+                send_frame(client, message)
+                return True
+            except OSError as e:
+                logger.warning("Send to Unity failed: %s", e)
+                return False
+
+    def is_alive(self) -> bool:
+        """True while the server thread is running and accepting clients"""
+        return self._thread is not None and self._thread.is_alive()
+
+    def register_handler(self, message_type: str, handler: Callable):
+        self.message_handlers[message_type] = handler
+
+    def get_performance_stats(self) -> Dict[str, float]:
+        """Measured time spent inside handlers, in ms. Excludes network time."""
+        if not self.handler_times_ms:
+            return {}
+        times = list(self.handler_times_ms)
+        return {
+            "avg_handler_ms": sum(times) / len(times),
+            "max_handler_ms": max(times),
+            "messages": len(times),
+        }

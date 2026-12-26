@@ -1,0 +1,14 @@
+# Text-to-level planner service only (Dockerfile). No torch: the planner path does not use it.
+# Versions tested on 2026-12-26 with Python 3.11, the Dockerfile's Python.
+# CI runs pip-audit on this file: these are the packages that face the internet.
+numpy==1.23.5
+pillow==13.0.0
+scipy==1.15.3
+numba==0.60.0
+llvmlite==0.43.0
+pydantic==2.11.7
+fastapi==0.141.1
+starlette==1.7.0
+httpx==0.28.1
+uvicorn==0.35.0
+anyio==4.16.0

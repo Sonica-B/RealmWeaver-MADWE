@@ -10,7 +10,7 @@ setup(
     author_email="",
     packages=find_packages(where="src"),
     package_dir={"": "src"},
-    python_requires=">=3.11",
+    python_requires=">=3.10",
     install_requires=[
         # Core dependencies loaded from requirements.txt
     ],
@@ -25,7 +25,6 @@ setup(
     entry_points={
         "console_scripts": [
             "madwe-train=models.diffusion.lora_trainer:main",
-            "madwe-benchmark=scripts.benchmark:main",
         ],
     },
 )
