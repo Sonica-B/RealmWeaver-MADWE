@@ -1,0 +1,8 @@
+# Allow-list: only what the planner image needs. Keeps .env, venv, data and models out.
+*
+!requirements-service.txt
+!setup.py
+!src/
+src/**/__pycache__
+src/data/
+src/*.egg-info

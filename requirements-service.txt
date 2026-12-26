@@ -1,0 +1,12 @@
+# Text-to-level planner service only (Dockerfile). No torch: the planner path does not use it.
+# Versions tested on 2026-12-25 with Python 3.10.
+numpy==1.23.5
+pillow==11.3.0
+scipy==1.15.3
+numba==0.60.0
+llvmlite==0.43.0
+pydantic==2.11.7
+fastapi==0.116.1
+httpx==0.28.1
+uvicorn==0.35.0
+anyio==4.9.0
