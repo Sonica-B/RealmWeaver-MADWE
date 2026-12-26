@@ -7,7 +7,7 @@ This guide puts the text-to-level planner service on Render's free plan. The ser
 You need these four things:
 
 1. A Render account. Sign-in with GitHub works. No payment card is needed for the free plan.
-2. The public image on Docker Hub: `docker.io/ankitgole07/realmweaver-planner:2026-12-25`. It is already pushed.
+2. The public image on Docker Hub: `docker.io/ankitgole07/realmweaver-planner:2026-12-26`. It is already pushed.
 3. An OpenRouter key only for this service, with its own low credit limit, for example $1. Set the limit on OpenRouter's Keys page, where you edit the key. A Render restart clears the service's in-process daily budget, so this limit is the hard cap on spending.
 4. An access token for the service. Generate one in PowerShell:
 
@@ -39,7 +39,7 @@ Do not add `PORT`. Render sets it to `10000`, and the image reads it.
 
 1. Click **New**, then **Web Service**.
 2. Under **Source Code**, choose **Existing Image**.
-3. In **Image URL**, enter `docker.io/ankitgole07/realmweaver-planner:2026-12-25`. The image is public, so no registry credential is needed.
+3. In **Image URL**, enter `docker.io/ankitgole07/realmweaver-planner:2026-12-26`. The image is public, so no registry credential is needed.
 4. Continue to the service settings.
 
 ## Step 3: Set the service settings

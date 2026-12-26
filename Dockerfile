@@ -1,7 +1,7 @@
 # Text-to-level planner service (src/planner): CPU only, no torch.
 #   docker build -t realmweaver-planner .
 #   docker run -p 8000:8000 -e OPENROUTER_API_KEY -e PLANNER_ACCESS_TOKEN realmweaver-planner
-FROM python:3.10-slim
+FROM python:3.11-slim
 
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \

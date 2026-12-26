@@ -388,7 +388,7 @@ class AssetAgent(BaseAgent):
             'biome': request.biome,
             'timestamp': time.time()
         })
-        asset_id = hashlib.md5(asset_data.encode()).hexdigest()[:16]
+        asset_id = hashlib.md5(asset_data.encode(), usedforsecurity=False).hexdigest()[:16]
         
         # Save metadata
         metadata_path = self.output_dir / f"{asset_id}_metadata.json"
@@ -446,7 +446,7 @@ class AssetAgent(BaseAgent):
             'style': sorted(request.style_attributes.items()),
             'seamless': request.seamless
         }
-        return hashlib.md5(json.dumps(key_data).encode()).hexdigest()
+        return hashlib.md5(json.dumps(key_data).encode(), usedforsecurity=False).hexdigest()
     
     def _get_asset_status(self, asset_id: str) -> Dict[str, Any]:
         """Get status of asset generation"""

@@ -161,7 +161,7 @@ class PrefabManager:
     def _generate_texture_meta(self, texture_path: Path):
         """Generate Unity .meta file for texture"""
         meta_content = f"""fileFormatVersion: 2
-guid: {hashlib.md5(str(texture_path).encode()).hexdigest()}
+guid: {hashlib.md5(str(texture_path).encode(), usedforsecurity=False).hexdigest()}
 TextureImporter:
   internalIDToNameTable: []
   externalObjects: {{}}

@@ -92,7 +92,7 @@ Known errors: the default model reads "dry" as having lakes (prompts h09 and h15
 
 ## Deploy the text-to-level service
 
-The `Dockerfile` builds a CPU-only image of the planner service, with no torch, about 725 MB, running as a non-root user. `scripts/build_space_bundle.py` copies only the files the image needs, namely the `planner` and `wfc` packages, `setup.py`, `requirements-service.txt` and the Dockerfile, so the image holds no other project code.
+The `Dockerfile` builds a CPU-only image of the planner service on Python 3.11, with no torch, about 766 MB, running as a non-root user. CI runs `pip-audit` on `requirements-service.txt` and `bandit` on the service code, and fails on any known vulnerability. One pillow advisory, GHSA-rr9w-vmjp-9cg9, has no fixed release yet. CI ignores it because the service never calls `ImageMath`. `scripts/build_space_bundle.py` copies only the files the image needs, namely the `planner` and `wfc` packages, `setup.py`, `requirements-service.txt` and the Dockerfile, so the image holds no other project code.
 
 ```bash
 python scripts/build_space_bundle.py build/planner-bundle
