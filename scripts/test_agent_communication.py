@@ -355,7 +355,8 @@ def test_performance(router: MessageRouter):
     sender.stop()
     receiver.stop()
     
-    return True
+    # A pass needs every message, in order
+    return received_count == num_messages and out_of_order == 0
 
 
 def test_coordination(router: MessageRouter):

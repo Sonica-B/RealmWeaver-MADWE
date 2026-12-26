@@ -18,8 +18,7 @@ import hashlib
 from .base_agent import BaseAgent, AgentConfig, AgentState, AgentState
 from unity_bridge.communication import Message, MessageType, MessagePriority, MessageRouter
 from .protocols import AssetGenerationRequest, RequestType
-from ..models.diffusion.inference import DiffusionInference
-from ..models.diffusion.lora_trainer import LoRAConfig
+from models.diffusion.inference import DiffusionInference
 
 logger = logging.getLogger(__name__)
 

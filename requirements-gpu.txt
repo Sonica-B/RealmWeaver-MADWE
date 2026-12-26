@@ -1,0 +1,5 @@
+# GPU-only extras for models/diffusion/optimizers.py. Not needed by the core service or CI.
+# TensorRT and PyCUDA need a matching CUDA toolkit and are installed by hand on Windows.
+onnxruntime-gpu==1.22.0
+bitsandbytes==0.46.1
+# tensorrt, pycuda: install by hand for your CUDA version

@@ -8,14 +8,12 @@ from typing import Tuple, Dict, Any, List, Optional, Set
 import logging
 import numpy as np
 from dataclasses import dataclass
-import json
-from collections import defaultdict
-from pathlib import Path
+from collections import OrderedDict, defaultdict
 
 from .base_agent import BaseAgent, AgentConfig
 from unity_bridge.communication import Message, MessageType, MessagePriority, MessageRouter
 from .protocols import TerrainGenerationRequest, RequestType, StateUpdateMessage
-from wfc.hierarchical_wfc import HierarchicalWFC, BiomeTileRules
+from wfc.hierarchical_wfc import BiomeTileRules, WaveFunctionCollapse
 from models.nwsg.graph_network import NeuralWorldStateGraph, WorldNode, NodeType
 
 logger = logging.getLogger(__name__)
@@ -30,44 +28,50 @@ class ChunkData:
     entities: List[Dict[str, Any]]
     generated_at: float
     version: int = 1
-    neighbors: Dict[str, Optional[Tuple[int, int]]] = None
+    neighbors: Optional[Dict[str, Optional[Tuple[int, int]]]] = None
     
     def __post_init__(self):
         if self.neighbors is None:
             self.neighbors = {'N': None, 'E': None, 'S': None, 'W': None}
 
 
+# Biomes that have WFC tile rules. A chunk request for any other biome is rejected.
+TILE_SETS = {
+    'forest': BiomeTileRules.get_forest_tiles,
+    'desert': BiomeTileRules.get_desert_tiles,
+    'cyberpunk': BiomeTileRules.get_cyberpunk_tiles,
+}
+
+
 class EnvironmentAgent(BaseAgent):
     """Environment generation agent - manages world state and terrain generation"""
-    
+
+    BIOMES = tuple(TILE_SETS)
+    DEFAULTS = {
+        'chunk_size': (32, 32),
+        'world_bounds': (-1000, -1000, 1000, 1000),
+        'biomes': list(TILE_SETS),
+        'max_active_chunks': 100,
+        'generation_radius': 3
+    }
+
     def __init__(self, config: AgentConfig, router: MessageRouter):
-        # Enable Unity compatibility for future integration
-        config.unity_compatible = True
-        config.custom_config.update({
-            'chunk_size': (32, 32),
-            'world_bounds': (-1000, -1000, 1000, 1000),
-            'biomes': ['forest', 'desert', 'snow', 'cyberpunk', 'dungeon'],
-            'max_active_chunks': 100,
-            'generation_radius': 3
-        })
+        # Caller settings win over the defaults
+        config.custom_config = {**self.DEFAULTS, **config.custom_config}
         super().__init__(config, router)
         
-        # World state management
-        self.world_state: Dict[str, ChunkData] = {}
+        # World state management, oldest chunk evicted first past max_active_chunks
+        self.world_state: "OrderedDict[str, ChunkData]" = OrderedDict()
         self.active_regions: Dict[str, Dict[str, Any]] = {}
         self.generation_queue: List[TerrainGenerationRequest] = []
         self.chunk_size = config.custom_config['chunk_size']
-        
-        # WFC generation
-        self.hierarchical_wfc = None
-        self.biome_rules = BiomeTileRules()
         
         # NWSG integration
         self.world_graph = None
         
         # Performance tracking
         self.chunks_generated = 0
-        self.generation_times = []
+        self.generation_times: List[float] = []
         self.cache_hits = 0
         self.cache_misses = 0
         
@@ -83,26 +87,10 @@ class EnvironmentAgent(BaseAgent):
         self.subscribe_event("world_state_query")
         self.subscribe_event("agent_coordination.*")  # Pattern subscription
         
-        # Initialize WFC
-        try:
-            config_path = Path("configs/generation/wfc_config.json")
-            if config_path.exists():
-                self.hierarchical_wfc = HierarchicalWFC(config_path)
-            else:
-                logger.warning("WFC config not found, using default rules")
-                self._setup_default_wfc()
-        except Exception as e:
-            logger.error(f"Failed to initialize WFC: {e}")
-            self._setup_default_wfc()
-            
         # Initialize NWSG
         self.world_graph = NeuralWorldStateGraph()
         
         logger.info(f"Environment agent {self.agent_id} initialized")
-    
-    def _setup_default_wfc(self):
-        """Setup default WFC without config file"""
-        self.hierarchical_wfc = None  # Will use simple tile rules
     
     def handle_command(self, message: Message):
         """Handle generation commands"""
@@ -110,9 +98,6 @@ class EnvironmentAgent(BaseAgent):
         
         if command == 'generate_chunk':
             self._handle_generate_chunk(message)
-            
-        elif command == 'generate_region':
-            self._handle_generate_region(message)
             
         elif command == 'clear_cache':
             self.world_state.clear()
@@ -197,6 +182,9 @@ class EnvironmentAgent(BaseAgent):
         position = tuple(message.payload.get('position', (0, 0)))
         biome = message.payload.get('biome', 'forest')
         priority = message.payload.get('priority', 2)
+        if biome not in TILE_SETS:
+            logger.warning(f"Rejected chunk {position}: biome {biome!r} has no tile rules")
+            return
         
         # Create generation request
         request = TerrainGenerationRequest(
@@ -205,14 +193,14 @@ class EnvironmentAgent(BaseAgent):
             size=self.chunk_size,
             biome=biome,
             priority=priority,
-            adjacent_chunks=self._get_adjacent_positions(position)
+            adjacent_chunks=self._get_adjacent_positions(position),
+            metadata={'client_request_id': message.payload.get('request_id')}
         )
         
-        # Add to priority queue
+        # Queue by priority, then generate everything queued, most urgent first.
+        # Before, only priority 0 or 1 ran, so a default request waited forever.
         self._enqueue_generation(request)
-        
-        # Process immediately if high priority
-        if priority <= 1:
+        while self.generation_queue:
             self._process_generation_queue()
     
     def _enqueue_generation(self, request: TerrainGenerationRequest):
@@ -235,21 +223,36 @@ class EnvironmentAgent(BaseAgent):
             
         request = self.generation_queue.pop(0)
         
+        # Every request gets exactly one answer event: chunk_generated or chunk_failed
+        reply = {'position': request.position,
+                 'request_id': request.metadata.get('client_request_id')}
+
         # Check cache first
         chunk_key = self._chunk_key(request.position)
         if chunk_key in self.world_state:
             self.cache_hits += 1
+            self.world_state.move_to_end(chunk_key)  # recently used, evict last
+            cached = self.world_state[chunk_key]
+            self.emit_event('chunk_generated', {**reply, 'biome': cached.biome, 'tiles': cached.tiles,
+                                                'generation_time': 0.0, 'cached': True})
             return
             
         self.cache_misses += 1
         
         # Generate chunk
         start_time = time.time()
-        chunk_data = self._generate_chunk(request)
+        try:
+            chunk_data = self._generate_chunk(request)
+        except Exception as e:  # e.g. WFC found no valid layout; any failure must be answered
+            logger.exception(f"Chunk {request.position} failed")
+            self.emit_event('chunk_failed', {**reply, 'error': str(e)})
+            return
         generation_time = time.time() - start_time
         
-        # Store chunk
+        # Store chunk, evicting the oldest past the cache limit
         self.world_state[chunk_key] = chunk_data
+        while len(self.world_state) > self.config.custom_config['max_active_chunks']:
+            self.world_state.popitem(last=False)
         self.chunks_generated += 1
         self.generation_times.append(generation_time)
         
@@ -270,30 +273,27 @@ class EnvironmentAgent(BaseAgent):
             )
             self.world_graph.add_node(node)
         
-        # Emit chunk generated event
+        # Emit chunk generated event; the coordinator forwards it to Unity
         self.emit_event('chunk_generated', {
-            'position': request.position,
+            **reply,
+            'cached': False,
             'biome': chunk_data.biome,
+            'tiles': chunk_data.tiles,
             'generation_time': generation_time
         })
-        
-        # Send to Unity if connected
-        if self.config.unity_compatible:
-            self._send_to_unity(chunk_data)
     
     def _generate_chunk(self, request: TerrainGenerationRequest) -> ChunkData:
-        """Generate chunk using WFC or simple rules"""
-        if self.hierarchical_wfc:
-            # Use hierarchical WFC
-            tile_map = self.hierarchical_wfc.generate(
-                size=request.size,
-                start_level='tile',
-                constraints=request.constraints
-            )
-            tiles = tile_map.get('tile', np.zeros(request.size, dtype=int)).tolist()
-        else:
-            # Use simple biome rules
-            tiles = self._generate_simple_tiles(request.biome, request.size)
+        """Generate a chunk with WFC. The chunk's west and north borders match the
+        neighbouring chunks of the same biome when those already exist. East and
+        south neighbours are not matched yet, so chunks generated out of order can
+        still have a seam there."""
+        x, y = request.position
+        west = self.world_state.get(self._chunk_key((x - 1, y)))
+        north = self.world_state.get(self._chunk_key((x, y - 1)))
+        tiles = WaveFunctionCollapse(TILE_SETS[request.biome](), request.size).collapse(
+            west=np.array(west.tiles)[:, -1] if west and west.biome == request.biome else None,
+            north=np.array(north.tiles)[-1, :] if north and north.biome == request.biome else None,
+        ).tolist()
         
         # Create chunk data
         chunk_data = ChunkData(
@@ -306,33 +306,6 @@ class EnvironmentAgent(BaseAgent):
         )
         
         return chunk_data
-    
-    def _generate_simple_tiles(self, biome: str, size: Tuple[int, int]) -> List[List[int]]:
-        """Generate simple tile pattern for biome"""
-        width, height = size
-        tiles = []
-        
-        # Get biome-specific tiles
-        if biome == 'forest':
-            tile_weights = [(0, 3.0), (1, 1.0), (2, 0.5)]  # grass, tree, rock
-        elif biome == 'desert':
-            tile_weights = [(3, 4.0), (4, 0.5), (5, 0.2)]  # sand, cactus, rock
-        else:
-            tile_weights = [(0, 1.0)]  # default
-        
-        # Generate weighted random tiles
-        tile_ids, weights = zip(*tile_weights)
-        total_weight = sum(weights)
-        weights = [w/total_weight for w in weights]
-        
-        for y in range(height):
-            row = []
-            for x in range(width):
-                tile = np.random.choice(tile_ids, p=weights)
-                row.append(int(tile))
-            tiles.append(row)
-            
-        return tiles
     
     def _coordinate_asset_generation(self, message: Message):
         """Coordinate with asset agent for textures"""
@@ -434,15 +407,13 @@ class EnvironmentAgent(BaseAgent):
             }
         return None
     
-    def _send_to_unity(self, chunk_data: ChunkData):
-        """Placeholder for Unity communication"""
-        # Will be implemented when Unity bridge is connected
-        pass
-    
     def _on_chunk_request(self, event_data: Dict[str, Any]):
         """Handle explicit chunk request"""
         position = tuple(event_data.get('position', (0, 0)))
         requester = event_data.get('requester_id')
+        if not requester:
+            logger.warning(f"Chunk request for {position} has no requester_id; nobody to answer")
+            return
         
         chunk_data = self._get_chunk_data(position)
         
@@ -495,7 +466,7 @@ class EnvironmentAgent(BaseAgent):
                 continue
                 
             # Check neighbor consistency
-            for direction, neighbor_pos in chunk.neighbors.items():
+            for direction, neighbor_pos in (chunk.neighbors or {}).items():
                 if neighbor_pos:
                     neighbor_key = self._chunk_key(neighbor_pos)
                     neighbor = self.world_state.get(neighbor_key)

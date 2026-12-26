@@ -1,315 +1,143 @@
 """
 Multi-Agent Coordinator for MADWE
-Day 5: Orchestrates all agents in the system
+
+Owns the message router, starts the agents, and connects them to the Unity bridge:
+- a "generate_chunk" request from Unity becomes a command to the environment agent;
+- every "chunk_generated" event goes back to Unity as a "chunk_data" message.
+
+Only the environment agent runs today. The asset, character and narrative agents are
+not started here until they pass their own tests.
 """
 
-import asyncio
-from typing import Dict, List, Optional, Any
 import logging
-from datetime import datetime
+import time
+from typing import Any, Dict, Optional
 
-from .base_agent import BaseAgent, MessageBus, AgentState, MessageType
-from .environment_agent import EnvironmentAgent
-from unity_bridge.communication import UnityBridge
-from models.nwsg.graph_network import NeuralWorldStateGraph
+from agents.base_agent import AgentConfig, AgentState, BaseAgent
+from agents.environment_agent import EnvironmentAgent
+from unity_bridge.communication import Message, MessageRouter, MessageType
+from unity_bridge.ipc_server import UnityBridge
+
+logger = logging.getLogger(__name__)
+
+ENV_AGENT_ID = "env_agent_01"
+COORDINATOR_ID = "coordinator"
+MAX_CHUNK_COORD = 100_000  # bound on chunk coordinates accepted from outside
 
 
 class MultiAgentCoordinator:
-    """Coordinates multiple agents in the MADWE system"""
-    
-    def __init__(self, config: Optional[Dict[str, Any]] = None):
+    """Starts, connects and stops the agents"""
+
+    def __init__(self, config: Optional[Dict[str, Any]] = None,
+                 bridge: Optional[UnityBridge] = None):
         self.config = config or {}
-        self.logger = logging.getLogger("MultiAgentCoordinator")
-        
-        # Core components
-        self.message_bus = MessageBus()
-        self.unity_bridge = UnityBridge()
-        self.world_state_graph = None
-        
-        # Agent registry
+        self.router = MessageRouter(num_workers=self.config.get("router_workers", 4))
+        self.bridge = bridge
         self.agents: Dict[str, BaseAgent] = {}
-        self.agent_priorities = {
-            'environment': 1,
-            'asset': 2,
-            'character': 3,
-            'narrative': 4
-        }
-        
-        # System state
-        self.running = False
-        self.start_time = None
-        self.coordination_tasks = []
-        
-    async def initialize(self):
-        """Initialize the multi-agent system"""
-        self.logger.info("Initializing multi-agent coordinator")
-        
-        # Start message bus
-        await self.message_bus.start()
-        
-        # Initialize Unity bridge
-        self.unity_bridge.start()
-        
-        # Initialize world state graph
-        nwsg_config = self.config.get('nwsg', {
-            'd_model': 512,
-            'd_agent': 256,
-            'cell_size': 10.0,
-            'max_temporal_length': 100
-        })
-        self.world_state_graph = NeuralWorldStateGraph(nwsg_config)
-        
-        # Create and initialize agents
-        await self._create_agents()
-        
-        self.start_time = datetime.now()
-        self.logger.info("Multi-agent coordinator initialized")
-        
-    async def _create_agents(self):
-        """Create and initialize all agents"""
-        # Environment Agent
-        env_config = self.config.get('environment_agent', {
-            'biomes': ['forest', 'desert', 'cyberpunk'],
-            'chunk_size': (32, 32),
-            'max_cache_size': 100,
-            'generation_timeout': 5.0
-        })
-        
+        self.start_time: Optional[float] = None
+
+    def start(self):
         env_agent = EnvironmentAgent(
-            agent_id="env_agent_01",
-            config=env_config,
-            message_bus=self.message_bus
+            AgentConfig(agent_id=ENV_AGENT_ID, agent_type="environment",
+                        queue_size=self.config.get("agent_queue_size", 1000),
+                        custom_config=dict(self.config.get("environment_agent", {}))),
+            self.router,
         )
-        
-        # Set external connections
-        env_agent.unity_bridge = self.unity_bridge
-        env_agent.world_state_graph = self.world_state_graph
-        
-        await self._register_agent(env_agent)
-        
-        # Note: Asset, Character, and Narrative agents would be created here
-        # For Day 5, we focus on the environment agent
-        
-    async def _register_agent(self, agent: BaseAgent):
-        """Register an agent with the coordinator"""
-        await agent.initialize()
-        self.agents[agent.agent_id] = agent
-        
-        # Set up agent monitoring
-        self.coordination_tasks.append(
-            asyncio.create_task(self._monitor_agent(agent))
-        )
-        
-        self.logger.info(f"Registered agent: {agent.agent_id} ({agent.agent_type})")
-        
-    async def start(self):
-        """Start the multi-agent system"""
-        self.logger.info("Starting multi-agent system")
-        self.running = True
-        
-        # Start all agents
+        self.agents[env_agent.agent_id] = env_agent
+        self.router.subscribe_event("chunk_generated", COORDINATOR_ID, self._forward_chunk)
+        self.router.subscribe_event("chunk_failed", COORDINATOR_ID, self._forward_failure)
+
+        if self.bridge is not None:
+            self.bridge.register_handler("generate_chunk", self._on_unity_chunk_request)
+            self.bridge.start()
+
         for agent in self.agents.values():
-            await agent.start()
-            
-        # Start coordination tasks
-        self.coordination_tasks.append(
-            asyncio.create_task(self._coordinate_agents())
-        )
-        self.coordination_tasks.append(
-            asyncio.create_task(self._monitor_system_health())
-        )
-        
-        self.logger.info("Multi-agent system started")
-        
-    async def _coordinate_agents(self):
-        """Main coordination loop"""
-        while self.running:
-            try:
-                # Check for cross-agent dependencies
-                await self._check_dependencies()
-                
-                # Balance workload
-                await self._balance_workload()
-                
-                # Sync world state
-                await self._sync_world_state()
-                
-                await asyncio.sleep(1)  # Coordination cycle
-                
-            except Exception as e:
-                self.logger.error(f"Coordination error: {e}")
-                
-    async def _check_dependencies(self):
-        """Check and resolve agent dependencies"""
-        # For now, simple dependency checking
-        # In full system, would handle complex agent interactions
-        
-        env_agent = self.agents.get("env_agent_01")
-        if env_agent and env_agent.state == AgentState.READY:
-            # Check if other agents need terrain data
-            # Would send coordination messages here
-            pass
-            
-    async def _balance_workload(self):
-        """Balance workload across agents"""
-        agent_loads = {}
-        
-        for agent_id, agent in self.agents.items():
-            metrics = agent.get_metrics()
-            # Simple load metric based on queue size and processing time
-            load = metrics.get('avg_processing_time', 0) * 100
-            agent_loads[agent_id] = load
-            
-        # If any agent is overloaded, redistribute work
-        avg_load = sum(agent_loads.values()) / len(agent_loads) if agent_loads else 0
-        
-        for agent_id, load in agent_loads.items():
-            if load > avg_load * 1.5:  # 50% above average
-                self.logger.warning(f"Agent {agent_id} is overloaded: {load:.1f}")
-                # Would implement load balancing here
-                
-    async def _sync_world_state(self):
-        """Synchronize world state across agents"""
-        if not self.world_state_graph:
-            return
-            
-        # Broadcast world state updates
-        state_summary = await self.world_state_graph.get_state_summary()
-        
-        for agent in self.agents.values():
-            await agent.send_message(
-                recipient=agent.agent_id,
-                message_type=MessageType.SYNC,
-                payload={
-                    'sync_type': 'world_state',
-                    'state_summary': state_summary,
-                    'timestamp': datetime.now().isoformat()
-                }
-            )
-            
-    async def _monitor_agent(self, agent: BaseAgent):
-        """Monitor individual agent health"""
-        while self.running:
-            try:
-                metrics = agent.get_metrics()
-                
-                # Check for errors
-                if metrics['errors'] > 10:
-                    self.logger.error(f"Agent {agent.agent_id} has high error rate")
-                    
-                # Check for stalls
-                if agent.state == AgentState.BUSY:
-                    # Track how long agent has been busy
-                    pass
-                    
-                await asyncio.sleep(5)  # Monitor interval
-                
-            except Exception as e:
-                self.logger.error(f"Error monitoring agent {agent.agent_id}: {e}")
-                
-    async def _monitor_system_health(self):
-        """Monitor overall system health"""
-        while self.running:
-            try:
-                # Collect system metrics
-                total_messages = sum(
-                    agent.get_metrics()['messages_sent'] 
-                    for agent in self.agents.values()
-                )
-                
-                active_agents = sum(
-                    1 for agent in self.agents.values()
-                    if agent.state == AgentState.READY
-                )
-                
-                # Unity connection status
-                unity_connected = self.unity_bridge.connected
-                
-                # Log system status
-                self.logger.info(
-                    f"System Health - Active agents: {active_agents}/{len(self.agents)}, "
-                    f"Total messages: {total_messages}, Unity: {'Connected' if unity_connected else 'Disconnected'}"
-                )
-                
-                await asyncio.sleep(30)  # Health check interval
-                
-            except Exception as e:
-                self.logger.error(f"Error monitoring system health: {e}")
-                
-    async def request_chunk_generation(self, position: tuple[int, int], 
-                                     biome: Optional[str] = None) -> bool:
-        """Request chunk generation from environment agent"""
-        env_agent = self.agents.get("env_agent_01")
-        if not env_agent:
-            return False
-            
-        result = await env_agent.generate_chunk(position, biome)
-        return result is not None
-        
-    async def get_system_status(self) -> Dict[str, Any]:
-        """Get comprehensive system status"""
-        agent_statuses = {}
-        
-        for agent_id, agent in self.agents.items():
-            agent_statuses[agent_id] = {
-                'state': agent.state.value,
-                'metrics': agent.get_metrics()
-            }
-            
+            agent.start()
+        self.start_time = time.time()
+        logger.info("Coordinator started %d agent(s)", len(self.agents))
+
+    def request_chunk(self, position, biome: str = "forest", request_id: Optional[str] = None) -> bool:
+        """Ask the environment agent for the chunk at position. The answer comes back
+        as a chunk_generated or chunk_failed event carrying the same request_id.
+        Returns False when the agent's queue is full and the request was dropped."""
+        return self.router.route_message(Message(
+            sender_id=COORDINATOR_ID,
+            recipient_id=ENV_AGENT_ID,
+            message_type=MessageType.COMMAND,
+            payload={"command": "generate_chunk", "position": tuple(position), "biome": biome,
+                     "request_id": request_id},
+        ))
+
+    def _on_unity_chunk_request(self, message: Dict[str, Any]) -> None:
+        """Bridge handler. Validates outside input before it reaches an agent.
+        Sends chunk_accepted before routing the request, so it always arrives
+        before the chunk_data or error that answers it."""
+        position = message.get("position")
+        biome = message.get("biome", "forest")
+        if (not isinstance(position, list) or len(position) != 2
+                or not all(isinstance(v, int) and not isinstance(v, bool) for v in position)
+                or not all(abs(v) <= MAX_CHUNK_COORD for v in position)):
+            raise ValueError(f"position must be [x, y] with integers up to {MAX_CHUNK_COORD} in size")
+        if biome not in EnvironmentAgent.BIOMES:
+            raise ValueError(f"biome must be one of {list(EnvironmentAgent.BIOMES)}")
+        request_id = message.get("request_id")
+        assert self.bridge is not None  # this handler is registered only with a bridge
+        self.bridge.send_message({"type": "chunk_accepted", "position": position,
+                                  "biome": biome, "request_id": request_id})
+        if not self.request_chunk(position, biome, request_id):
+            # The agent's queue is full. Answer now, so the request is not left hanging.
+            self.bridge.send_message({"type": "error", "message": "server busy: request queue full, retry later",
+                                      "position": position, "request_id": request_id})
+        return None
+
+    def _forward_chunk(self, message: Message):
+        if self.bridge is not None:
+            data = message.payload.get("event_data", {})
+            self.bridge.send_message({"type": "chunk_data", **data,
+                                      "position": list(data.get("position", ()))})
+
+    def _forward_failure(self, message: Message):
+        if self.bridge is not None:
+            data = message.payload.get("event_data", {})
+            self.bridge.send_message({"type": "error", "message": data.get("error", "generation failed"),
+                                      "position": list(data.get("position", ())),
+                                      "request_id": data.get("request_id")})
+
+    def get_system_status(self) -> Dict[str, Any]:
+        stats = {agent_id: agent.get_stats() for agent_id, agent in self.agents.items()}
+        bridge_alive = self.bridge is None or self.bridge.is_alive()
         return {
-            'running': self.running,
-            'uptime': (datetime.now() - self.start_time).total_seconds() if self.start_time else 0,
-            'agents': agent_statuses,
-            'unity_connected': self.unity_bridge.connected,
-            'message_bus_queue_size': self.message_bus.message_queue.qsize()
+            "uptime_s": time.time() - self.start_time if self.start_time else 0.0,
+            "agents": stats,
+            "bridge_alive": bridge_alive,
+            "healthy": bridge_alive and all(a.state == AgentState.RUNNING for a in self.agents.values()),
+            "unity_connected": bool(self.bridge and self.bridge.is_connected),
         }
-        
-    async def shutdown(self):
-        """Shutdown the multi-agent system"""
-        self.logger.info("Shutting down multi-agent system")
-        self.running = False
-        
-        # Stop all agents
-        shutdown_tasks = []
+
+    def shutdown(self):
         for agent in self.agents.values():
-            shutdown_tasks.append(agent.shutdown())
-            
-        await asyncio.gather(*shutdown_tasks)
-        
-        # Cancel coordination tasks
-        for task in self.coordination_tasks:
-            task.cancel()
-            
-        # Stop Unity bridge
-        self.unity_bridge.stop()
-        
-        self.logger.info("Multi-agent system shutdown complete")
+            agent.stop()
+        if self.bridge is not None:
+            self.bridge.stop()
+        self.router.shutdown()
+        logger.info("Coordinator stopped")
 
 
-# Convenience function for running the system
-async def run_multi_agent_system(config: Optional[Dict[str, Any]] = None):
-    """Run the complete multi-agent system"""
-    # Setup logging
-    logging.basicConfig(
-        level=logging.INFO,
-        format='%(asctime)s - %(name)s - %(levelname)s - %(message)s'
-    )
-    
-    # Create and initialize coordinator
-    coordinator = MultiAgentCoordinator(config)
-    await coordinator.initialize()
-    await coordinator.start()
-    
-    # Keep running until interrupted
+def run_multi_agent_system(config: Optional[Dict[str, Any]] = None,
+                           run_seconds: Optional[float] = None,
+                           with_bridge: bool = True) -> None:
+    """Run until Ctrl+C, or for run_seconds when given. Logs status every 30 s."""
+    coordinator = MultiAgentCoordinator(config, UnityBridge() if with_bridge else None)
+    coordinator.start()
+    deadline = time.time() + run_seconds if run_seconds is not None else None
+    last_status = 0.0
     try:
-        while True:
-            await asyncio.sleep(1)
-            
-            # Periodic status check
-            if int(datetime.now().timestamp()) % 60 == 0:
-                status = await coordinator.get_system_status()
-                logging.info(f"System status: {status}")
-                
+        while deadline is None or time.time() < deadline:
+            if time.time() - last_status >= 30:
+                logger.info("System status: %s", coordinator.get_system_status())
+                last_status = time.time()
+            time.sleep(0.2)
     except KeyboardInterrupt:
-        logging.info("Shutdown requested")
-        await coordinator.shutdown()
+        logger.info("Shutdown requested")
+    finally:
+        coordinator.shutdown()

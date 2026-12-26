@@ -690,7 +690,7 @@ class BiomeSpecificTrainer:
             wandb.init(project="madwe-biome-training", name=f"{biome}-lora")
 
         # Setup model components
-        from ..models.diffusion.lora_trainer import LoRATrainer
+        from models.diffusion.lora_trainer import LoRATrainer
 
         trainer = LoRATrainer(self.config["training_config_path"])
 

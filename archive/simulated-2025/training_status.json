@@ -1,0 +1,17 @@
+{
+  "forest": {
+    "trained": true,
+    "checkpoint": "checkpoint_forest_20250730_143042",
+    "trained_at": "2025-07-30T14:30:42.348219"
+  },
+  "desert": {
+    "trained": true,
+    "checkpoint": "checkpoint_desert_20250730_143924",
+    "trained_at": "2025-07-30T14:39:24.212619"
+  },
+  "cyberpunk": {
+    "trained": true,
+    "checkpoint": "checkpoint_cyberpunk_20250730_143936",
+    "trained_at": "2025-07-30T14:39:36.716858"
+  }
+}

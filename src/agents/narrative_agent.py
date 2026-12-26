@@ -7,7 +7,7 @@ import asyncio
 import time
 from typing import Dict, Any, List, Optional, Tuple
 import logging
-from dataclasses import dataclass
+from dataclasses import asdict, dataclass
 import json
 from collections import defaultdict
 import torch

@@ -1,35 +1,26 @@
 """
-Entry point for running the MADWE multi-agent system
-Day 5: Production runner
+Entry point for the MADWE multi-agent system.
+
+Starts the environment agent and the Unity bridge, then runs until Ctrl+C.
+Bridge host and port come from MADWE_BRIDGE_HOST and MADWE_BRIDGE_PORT (default 5005).
+
+    pip install -e .
+    python src/run_madwe.py
 """
 
-import asyncio
-import sys
-from pathlib import Path
-
-# Add src to path
-sys.path.insert(0, str(Path(__file__).parent.parent / 'src'))
+import logging
 
 from agents.multi_agent_coordinator import run_multi_agent_system
 
-
-# Configuration for the multi-agent system
 MADWE_CONFIG = {
-    'environment_agent': {
-        'biomes': ['forest', 'desert', 'cyberpunk'],
-        'chunk_size': (32, 32),
-        'max_cache_size': 100,
-        'generation_timeout': 5.0,
-        'max_concurrent': 3
+    "environment_agent": {
+        "chunk_size": (32, 32),
+        "max_active_chunks": 100,
     },
-    'nwsg': {
-        'd_model': 512,
-        'd_agent': 256,
-        'cell_size': 10.0,
-        'max_temporal_length': 100
-    }
 }
 
 
 if __name__ == "__main__":
-    asyncio.run(run_multi_agent_system(MADWE_CONFIG))
+    logging.basicConfig(level=logging.INFO,
+                        format="%(asctime)s %(name)s %(levelname)s %(message)s")
+    run_multi_agent_system(MADWE_CONFIG)
